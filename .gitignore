@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# builds
+.next/
+dist/
+out/
+*.tsbuildinfo
+
+# env — never commit keys
+.env
+.env.local
+.env.*.local
+
+# build instructions (local only)
+build-prompt.md
+
+# os / editor
+.DS_Store
+*.log
+coverage/
+.vercel/
