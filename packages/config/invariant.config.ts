@@ -93,6 +93,11 @@ export const SARVAM = {
   tts: {
     path: "/text-to-speech",
     model: "bulbul:v4-flash",
+    /**
+     * Verified against the live API on 2026-12-29: the target language field is
+     * `target_language_code`. A request using `language_code` is rejected.
+     */
+    languageField: "target_language_code",
     maxChars: 2500,
     defaultPace: 1.0,
     /** Allowed pace range, used by the slower/faster controls. */
