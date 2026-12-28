@@ -1,0 +1,9 @@
+{
+  "name": "@invariant/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./invariant.config.ts",
+  "types": "./invariant.config.ts",
+  "exports": { ".": "./invariant.config.ts" }
+}
