@@ -12,23 +12,76 @@ import { useEffect, useRef, useState } from "react";
 import { getQuestion, testRule, type Rule, type RuleReport, type Trace } from "@invariant/engine";
 import type { T } from "../strings/index";
 
-function Steps({ trace, side, playTo }: { trace: Trace; side: "yours" | "best"; playTo: number }) {
+/** An item the engine models as a span of time, so it can be drawn. */
+function spanOf(item: unknown): { start: number; end: number } | null {
+  if (typeof item !== "object" || item === null) return null;
+  const o = item as Record<string, unknown>;
+  if (typeof o.start === "number" && typeof o.end === "number") {
+    return { start: o.start, end: o.end };
+  }
+  return null;
+}
+
+/**
+ * The two runs, side by side.
+ *
+ * Where the items are spans — the ground bookings — they are drawn on a shared
+ * timeline, so you can see the clash rather than read about it. Anything else
+ * falls back to one line per step.
+ */
+function Steps({
+  trace,
+  scoreLabel,
+  playTo,
+  span,
+}: {
+  trace: Trace;
+  scoreLabel: string;
+  playTo: number;
+  span: { min: number; max: number } | null;
+}) {
+  const shown = trace.steps.slice(0, playTo);
+  const done = playTo >= trace.steps.length;
+
   return (
     <div>
-      {trace.steps.slice(0, playTo).map((s) => (
-        <div
-          key={s.index}
-          className="inv-step"
-          data-kept={s.kept ? "true" : "false"}
-          style={{ animationDelay: "0ms" }}
-        >
-          <span className="inv-step-label">{s.itemLabel}</span>
-          <span className="inv-step-note">{s.note}</span>
+      {span
+        ? shown.map((s) => {
+            const box = spanOf(s.item);
+            if (!box) return null;
+            const width = Math.max(span.max - span.min, 1);
+            const left = ((box.start - span.min) / width) * 100;
+            const w = ((box.end - box.start) / width) * 100;
+            return (
+              <div className="inv-track" key={s.index}>
+                <div
+                  className="inv-block"
+                  data-kept={s.kept ? "true" : "false"}
+                  style={{ left: `${left}%`, width: `${Math.max(w, 11)}%` }}
+                  title={s.note}
+                >
+                  {s.itemLabel}
+                </div>
+              </div>
+            );
+          })
+        : shown.map((s) => (
+            <div className="inv-stepline" key={s.index}>
+              <b>{s.itemLabel}</b> — {s.note}
+            </div>
+          ))}
+
+      {span && shown.length > 0 && (
+        <div className="inv-axis">
+          <span style={{ left: "0%" }}>{span.min}</span>
+          <span style={{ left: "100%" }}>{span.max}</span>
         </div>
-      ))}
-      {playTo >= trace.steps.length && (
+      )}
+
+      {done && (
         <div className="inv-score">
           <b>{trace.score}</b>
+          <span>{scoreLabel}</span>
         </div>
       )}
     </div>
@@ -95,6 +148,19 @@ export function Parkho({
   if (!q) return <p className="inv-lead">{t("ext.cantTest")}</p>;
   if (!report) return <p className="inv-lead">{t("parkho.lead")}</p>;
 
+  // One timeline for both columns, so the two runs are directly comparable.
+  const span = (() => {
+    if (!failure) return null;
+    const spans = [...failure.yourTrace.steps, ...failure.bestTrace.steps]
+      .map((s) => spanOf(s.item))
+      .filter((x): x is { start: number; end: number } => x !== null);
+    if (spans.length === 0) return null;
+    return {
+      min: Math.min(...spans.map((s) => s.start)),
+      max: Math.max(...spans.map((s) => s.end)),
+    };
+  })();
+
   return (
     <div>
       <div className="inv-rule-card" style={{ marginTop: 0 }}>
@@ -133,11 +199,21 @@ export function Parkho({
           <div className="inv-race">
             <div className="inv-race-col" data-side="yours">
               <h4>{t("parkho.yours")}</h4>
-              <Steps trace={failure.yourTrace} side="yours" playTo={playTo} />
+              <Steps
+                trace={failure.yourTrace}
+                scoreLabel={q.scoreLabel}
+                playTo={playTo}
+                span={span}
+              />
             </div>
             <div className="inv-race-col" data-side="best">
               <h4>{t("parkho.best")}</h4>
-              <Steps trace={failure.bestTrace} side="best" playTo={playTo} />
+              <Steps
+                trace={failure.bestTrace}
+                scoreLabel={q.scoreLabel}
+                playTo={playTo}
+                span={span}
+              />
             </div>
           </div>
 

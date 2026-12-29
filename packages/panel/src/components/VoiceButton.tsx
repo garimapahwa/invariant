@@ -30,12 +30,21 @@ export function SpeakerIcon() {
   );
 }
 
+/**
+ * The quick language pills plus the Explain button.
+ *
+ * Three languages are one tap away; the rest are behind the pill that opens
+ * the full picker. The current language is always one of the pills, so it is
+ * never a mystery which one you are listening in.
+ */
 export function VoiceButton({
   lang,
   speaking,
   busy,
   onSpeak,
   onPickLanguage,
+  onPick,
+  quick = ["hi-IN", "ta-IN", "en-IN"],
   t,
 }: {
   lang: string;
@@ -43,28 +52,51 @@ export function VoiceButton({
   busy: boolean;
   onSpeak(): void;
   onPickLanguage(): void;
+  onPick?(code: string): void;
+  quick?: string[];
   t: T;
 }) {
-  const language = getLanguage(lang);
+  // Whatever is selected is always shown, even if it is not one of the three.
+  const codes = quick.includes(lang) ? quick : [lang, ...quick.slice(0, 2)];
+
   return (
-    <div className="inv-voice" data-speaking={speaking ? "true" : "false"}>
+    <div className="inv-bar">
+      {codes.map((code) => {
+        const l = getLanguage(code);
+        if (!l) return null;
+        return (
+          <button
+            key={code}
+            type="button"
+            className="inv-pill"
+            lang={code}
+            dir={l.dir}
+            aria-pressed={code === lang}
+            onClick={() => (onPick ? onPick(code) : onPickLanguage())}
+          >
+            {l.endonym}
+          </button>
+        );
+      })}
+
       <button
         type="button"
-        className="inv-voice-main"
-        onClick={onSpeak}
-        disabled={busy}
-        aria-label={t(speaking ? "voice.explaining" : "voice.explain")}
-      >
-        <SpeakerIcon />
-        <span>{t(speaking ? "voice.explaining" : "voice.explain")}</span>
-      </button>
-      <button
-        type="button"
-        className="inv-voice-lang"
+        className="inv-pill inv-pill-more"
         onClick={onPickLanguage}
         aria-label={t("lang.choose")}
       >
-        {language?.endonym ?? lang}
+        +{LANGUAGES.length - codes.length}
+      </button>
+
+      <button
+        type="button"
+        className="inv-explain"
+        data-speaking={speaking ? "true" : "false"}
+        onClick={onSpeak}
+        disabled={busy}
+      >
+        <SpeakerIcon />
+        <span>{t(speaking ? "voice.explaining" : "voice.explain")}</span>
       </button>
     </div>
   );

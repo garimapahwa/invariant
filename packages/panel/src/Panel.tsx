@@ -37,7 +37,7 @@ export function Panel({
   demoUrl,
   showNotAffiliated,
   prefill,
-  theme = "dark",
+  theme = "light",
 }: PanelProps & { voice: Voice; theme?: "dark" | "light" }) {
   const t = makeT(lang);
   const [tab, setTab] = useState<TabId>("samjho");
@@ -67,7 +67,7 @@ export function Panel({
   return (
     <div
       className="inv inv-panel"
-      data-theme={theme}
+      data-theme={theme === "dark" ? "dark" : undefined}
       data-script={scriptOf(lang)}
       dir={language?.dir ?? "ltr"}
     >

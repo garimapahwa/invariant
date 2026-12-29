@@ -1,0 +1,141 @@
+import Link from "next/link";
+import { PRODUCT, EXTENSION } from "@invariant/config";
+
+export const metadata = {
+  title: "Invariant — add it to Chrome",
+};
+
+export default function Setup() {
+  return (
+    <>
+      <div className="wrap setup">
+        <h1>Add it to Chrome</h1>
+        <p className="sub">
+          Four steps, about a minute. Chrome only loads unpacked extensions in Developer mode,
+          which is why there is a little more to it than a single click.
+        </p>
+
+        <div className="setup-note">
+          <b>Not on the Chrome Web Store.</b> Review takes days and this was built for a weekend
+          hackathon, so you load the folder yourself. The code is all on{" "}
+          <a href={PRODUCT.repo} target="_blank" rel="noreferrer">
+            GitHub
+          </a>{" "}
+          if you want to read it before you run it.
+        </div>
+
+        <div className="hero-cta" style={{ justifyContent: "flex-start", marginBottom: 34 }}>
+          <a className="btn btn-primary" href="/invariant-extension.zip" download>
+            Download the extension
+          </a>
+          <Link className="btn" href="/demo">
+            Or just try the demo
+          </Link>
+        </div>
+
+        <div className="steps">
+          <div className="step">
+            <div className="step-n">1</div>
+            <div>
+              <h3>Unzip the download</h3>
+              <p>
+                You will get a folder called <code>invariant-extension</code>. Keep it somewhere you
+                will not delete by accident — Chrome loads it from where it sits, so moving it later
+                breaks the extension.
+              </p>
+              <div className="step-mock">
+                invariant-extension.zip &nbsp;·&nbsp; <b>Done</b>
+              </div>
+            </div>
+          </div>
+
+          <div className="step">
+            <div className="step-n">2</div>
+            <div>
+              <h3>Turn on Developer mode</h3>
+              <p>
+                Open <b>chrome://extensions</b> in a new tab. The switch is in the top-right corner
+                of that page.
+              </p>
+              <div className="step-mock">
+                chrome://extensions &nbsp;·&nbsp; Developer mode <b>on</b>
+              </div>
+            </div>
+          </div>
+
+          <div className="step">
+            <div className="step-n">3</div>
+            <div>
+              <h3>Load the folder</h3>
+              <p>
+                Click <b>Load unpacked</b> on the left, then choose the folder you unzipped. Pick the
+                folder itself, not a file inside it. Invariant should appear in the list.
+              </p>
+              <div className="step-mock">
+                Load unpacked → <b>invariant-extension/</b>
+              </div>
+            </div>
+          </div>
+
+          <div className="step">
+            <div className="step-n">4</div>
+            <div>
+              <h3>Open a question and listen</h3>
+              <p>
+                Go to any problem page and the voice button appears in the top-right corner. Pick
+                your language and press it.
+              </p>
+              <p style={{ marginTop: 9 }}>
+                Testing your own idea works on{" "}
+                <b>question {EXTENSION.testableNumber}, Non-overlapping Intervals</b>, which uses the
+                same engine as the ground bookings question. On anything else the voice and the
+                chatbot still work, and it tells you plainly that it cannot test ideas there yet.
+              </p>
+              <div className="step-mock">
+                leetcode.com/problems/{EXTENSION.testableSlug}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section style={{ borderTop: "1px solid var(--line)", marginTop: 20 }}>
+          <div className="sec-head">
+            <h2>What it does to the page</h2>
+            <p>Nothing.</p>
+          </div>
+          <div className="plain">
+            <p>
+              It adds one element and keeps everything inside a shadow root.{" "}
+              <span>Nothing on the page is moved, hidden, clicked or submitted.</span>
+            </p>
+            <p>
+              It runs on problem pages only. <span>Never on contests, never on submissions.</span>
+            </p>
+            <p>
+              The question text is read only when you press a button.{" "}
+              <span>It goes to our server, then to Sarvam, and is never stored.</span>
+            </p>
+            <p>
+              Requests go through the extension&apos;s service worker.{" "}
+              <span>The page it is injected into cannot see or reach them.</span>
+            </p>
+          </div>
+        </section>
+
+        <p style={{ marginTop: 30 }}>
+          <Link href="/">← Back to the site</Link>
+          {" · "}
+          <a href={PRODUCT.repo} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+        </p>
+      </div>
+
+      <footer>
+        <div className="wrap">
+          <p>{PRODUCT.disclaimer}</p>
+        </div>
+      </footer>
+    </>
+  );
+}

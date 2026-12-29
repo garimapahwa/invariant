@@ -1,15 +1,16 @@
 "use client";
 
 /**
- * The judge-facing demo.
+ * The working app.
  *
- * Our question on the left with the voice button at its top right, the panel on
- * the right. On a phone the two become tabs. Sample answers in six languages
- * sit under the question so somebody with no microphone, and sixty seconds, can
- * still get all the way to a broken rule.
+ * Our question on the left with the language pills and the Explain button at
+ * its top right, the panel on the right. On a phone the two become tabs.
+ * Sample answers sit under the question so somebody with no microphone, and a
+ * minute, can still get all the way to a broken rule.
  */
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   LanguagePicker,
   PANEL_CSS,
@@ -67,6 +68,19 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
     <>
       <style dangerouslySetInnerHTML={{ __html: PANEL_CSS }} />
 
+      <div className="app-top">
+        <div className="app-top-in">
+          <Link className="app-brand" href="/">
+            <i>I</i>
+            <b>Invariant</b>
+            <span>{PRODUCT.tagline}</span>
+          </Link>
+          <Link className="btn" href="/setup" style={{ padding: "6px 14px", fontSize: 13 }}>
+            Add to Chrome
+          </Link>
+        </div>
+      </div>
+
       <nav className="m-tabs" role="tablist">
         {(["question", "speak", "result"] as MobileTab[]).map((id) => (
           <button
@@ -82,7 +96,7 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
       </nav>
 
       <div className="page" data-m={mobile}>
-        <main className="question-side">
+        <main className="q-col">
           <div className="q-switch">
             {[
               { id: "bookings", n: 1 },
@@ -99,81 +113,82 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
             ))}
           </div>
 
-          <div className="q-head">
-            <div>
-              <div className="q-number">Question {question.number}</div>
-              <h1 className="q-title">{question.title}</h1>
+          <div className="q-card">
+            <div className="q-head">
+              <div>
+                <div className="q-number">Question {question.number}</div>
+                <h1 className="q-title">{question.title}</h1>
+              </div>
+              <div className="inv">
+                <VoiceButton
+                  lang={lang}
+                  speaking={voice.state === "speaking" || voice.state === "loading"}
+                  busy={voice.state === "loading"}
+                  onSpeak={() => {
+                    setMobile("speak");
+                    void voice.start();
+                  }}
+                  onPick={(code) => setLang(code)}
+                  onPickLanguage={() => setPicking(true)}
+                  t={t}
+                />
+              </div>
             </div>
-            {/* top right of the question, always visible */}
-            <div className="inv" data-theme="dark">
-              <VoiceButton
-                lang={lang}
-                speaking={voice.state === "speaking" || voice.state === "loading"}
-                busy={voice.state === "loading"}
-                onSpeak={() => {
-                  setMobile("speak");
-                  void voice.start();
-                }}
-                onPickLanguage={() => setPicking(true)}
-                t={t}
-              />
-            </div>
-          </div>
 
-          {/* The question stays in English. That is the point. */}
-          <div className="q-body" lang="en">
-            {question.text.split("\n\n").map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-          </div>
-
-          <dl className="q-example">
-            <dt>Example</dt>
-            <dd>{question.example.input}</dd>
-            <dt>Answer</dt>
-            <dd>
-              {question.example.answer}{" "}
-              <span style={{ color: "var(--text-dim)" }}>({question.example.asksFor})</span>
-            </dd>
-          </dl>
-
-          <section className="q-constraints">
-            <h2>Constraints</h2>
-            <ul>
-              {question.constraints.map((c, i) => (
-                <li key={i}>{c}</li>
+            {/* The question stays in English. That is the point. */}
+            <div className="q-body" lang="en">
+              {question.text.split("\n\n").map((para, i) => (
+                <p key={i}>{para}</p>
               ))}
-            </ul>
-          </section>
+            </div>
 
-          <section className="samples">
-            <h2>No microphone? Pick an approach</h2>
-            <p className="samples-note">
-              Each of these is something a student might actually say. Tap one and it goes
-              straight into the panel — then press the button to test it.
-            </p>
-            {samples.map((s, i) => (
-              <button
-                key={i}
-                type="button"
-                className="sample"
-                onClick={() => {
-                  setLang(s.lang);
-                  setPrefill({ text: s.text, lang: s.lang, nonce: Date.now() });
-                  setMobile("speak");
-                }}
-              >
-                <b>{s.label}</b>
-                <span lang={s.lang}>{s.text}</span>
-                <small>{s.hint}</small>
-              </button>
-            ))}
-          </section>
+            <dl className="q-example">
+              <dt>Example</dt>
+              <dd>{question.example.input}</dd>
+              <dt>Answer</dt>
+              <dd>
+                {question.example.answer}{" "}
+                <span style={{ color: "var(--dim)" }}>({question.example.asksFor})</span>
+              </dd>
+            </dl>
 
-          <footer className="site-foot">
-            {PRODUCT.disclaimer} The questions on this page are our own. Built for the{" "}
-            {PRODUCT.hackathon}.
-          </footer>
+            <section className="q-constraints">
+              <h2>Constraints</h2>
+              <ul>
+                {question.constraints.map((c, i) => (
+                  <li key={i}>{c}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="samples">
+              <h2>No microphone? Pick an approach</h2>
+              <p className="samples-note">
+                Each is something a student might actually say. Tap one and it goes into the panel,
+                ready to run.
+              </p>
+              {samples.map((s, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className="sample"
+                  onClick={() => {
+                    setLang(s.lang);
+                    setPrefill({ text: s.text, lang: s.lang, nonce: Date.now() });
+                    setMobile("speak");
+                  }}
+                >
+                  <b>{s.label}</b>
+                  <span lang={s.lang}>{s.text}</span>
+                  <small>{s.hint}</small>
+                </button>
+              ))}
+            </section>
+          </div>
+
+          <p className="fine" style={{ padding: "0 4px" }}>
+            {PRODUCT.disclaimer} The questions here are our own.
+          </p>
         </main>
 
         <aside className="panel-side">
@@ -189,7 +204,7 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
       </div>
 
       {picking && (
-        <div className="inv" data-theme="dark">
+        <div className="inv">
           <LanguagePicker
             lang={lang}
             onPick={(code) => {

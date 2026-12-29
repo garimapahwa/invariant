@@ -138,7 +138,7 @@ function App() {
 
   return (
     <>
-      <div className="inv inv-ext-button" data-theme="dark">
+      <div className="inv inv-ext-button">
         <VoiceButton
           lang={lang}
           speaking={voice.state === "speaking" || voice.state === "loading"}
@@ -163,7 +163,7 @@ function App() {
       {open && (
         <div className="inv-ext-panel">
           {missing ? (
-            <div className="inv inv-panel" data-theme="dark">
+            <div className="inv inv-panel">
               <header className="inv-head">
                 <div className="inv-brand">
                   <b>{PRODUCT.name}</b>
@@ -204,7 +204,7 @@ function App() {
       )}
 
       {picking && (
-        <div className="inv" data-theme="dark">
+        <div className="inv">
           <LanguagePicker
             lang={lang}
             onPick={(code) => {
