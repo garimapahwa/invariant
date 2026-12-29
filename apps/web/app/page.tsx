@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PRODUCT, LANGUAGES } from "@invariant/config";
+import { PRODUCT, LANGUAGES, htmlLang } from "@invariant/config";
 import { HeroMock } from "./HeroMock";
 
 export default function Home() {
@@ -238,12 +238,12 @@ export default function Home() {
           </div>
           <div className="langs">
             {voice.map((l) => (
-              <span key={l.code} className="lang-chip" lang={l.code} dir={l.dir} data-voice="true">
+              <span key={l.code} className="lang-chip" lang={htmlLang(l.code)} dir={l.dir} data-voice="true">
                 {l.endonym}
               </span>
             ))}
             {textOnly.map((l) => (
-              <span key={l.code} className="lang-chip" lang={l.code} dir={l.dir} data-voice="false">
+              <span key={l.code} className="lang-chip" lang={htmlLang(l.code)} dir={l.dir} data-voice="false">
                 {l.endonym}
               </span>
             ))}

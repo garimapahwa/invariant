@@ -35,7 +35,7 @@ import {
   useStoredLang,
   useVoice,
 } from "@invariant/panel";
-import { EXTENSION, PRODUCT, getLanguage } from "@invariant/config";
+import { EXTENSION, PRODUCT, getLanguage, htmlLang } from "@invariant/config";
 import { createExtensionTransport } from "./transport";
 
 const HOST_ID = "invariant-root";
@@ -195,6 +195,11 @@ function App() {
   /* ---- ⌘K to open, Escape to close ---- */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && picking) {
+        e.preventDefault();
+        setPicking(false);
+        return;
+      }
       if (e.key === "Escape" && open) {
         e.preventDefault();
         setOpen(false);
@@ -213,7 +218,7 @@ function App() {
     // Capture, so the site's own handler does not get there first.
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, show, voice]);
+  }, [open, picking, show, voice]);
 
   /* ---- the site navigates without reloading ---- */
   useEffect(() => {
@@ -283,7 +288,7 @@ function App() {
               <input
                 ref={inputRef}
                 value={draft}
-                lang={lang}
+                lang={htmlLang(lang)}
                 dir={dir}
                 placeholder={t("spot.placeholder")}
                 aria-label={t("spot.placeholder")}

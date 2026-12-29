@@ -11,7 +11,7 @@
  * doubts tab when tapped.
  */
 
-import { getLanguage } from "@invariant/config";
+import { getLanguage, htmlLang } from "@invariant/config";
 import type { T } from "../strings/index";
 import type { Voice } from "../useVoice";
 
@@ -40,7 +40,7 @@ export function Samjho({
       {voice.state === "loading" && !hasText && <p className="inv-lead">{t("socho.thinking")}</p>}
 
       {hasText && (
-        <div className="inv-sentences" lang={lang} dir={dir}>
+        <div className="inv-sentences" lang={htmlLang(lang)} dir={dir}>
           {voice.sentences.map((s, i) => (
             <p
               key={i}
@@ -117,7 +117,7 @@ export function Samjho({
       {voice.walkthrough.length > 0 && (
         <section style={{ marginTop: 20 }}>
           <h3 className="inv-sub">{t("samjho.walkthrough")}</h3>
-          <ol className="inv-walk" lang={lang} dir={dir}>
+          <ol className="inv-walk" lang={htmlLang(lang)} dir={dir}>
             {voice.walkthrough.map((step, i) => (
               <li key={i}>{step}</li>
             ))}
@@ -128,7 +128,7 @@ export function Samjho({
       {voice.followUps.length > 0 && onAsk && (
         <section style={{ marginTop: 18 }}>
           <h3 className="inv-sub">{t("samjho.followUps")}</h3>
-          <div className="inv-chips" lang={lang} dir={dir}>
+          <div className="inv-chips" lang={htmlLang(lang)} dir={dir}>
             {voice.followUps.map((q, i) => (
               <button key={i} type="button" className="inv-chip" onClick={() => onAsk(q)}>
                 {q}

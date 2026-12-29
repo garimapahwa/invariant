@@ -6,8 +6,8 @@
  * script; the language half opens the picker.
  */
 
-import { useEffect, useRef } from "react";
-import { LANGUAGES, getLanguage } from "@invariant/config";
+import { useEffect, useRef, type KeyboardEvent } from "react";
+import { LANGUAGES, getLanguage, htmlLang } from "@invariant/config";
 import type { T } from "../strings/index";
 
 export function SpeakerIcon() {
@@ -69,7 +69,7 @@ export function VoiceButton({
             key={code}
             type="button"
             className="inv-pill"
-            lang={code}
+            lang={htmlLang(code)}
             dir={l.dir}
             aria-pressed={code === lang}
             onClick={() => (onPick ? onPick(code) : onPickLanguage())}
@@ -83,7 +83,7 @@ export function VoiceButton({
         type="button"
         className="inv-pill inv-pill-more"
         onClick={onPickLanguage}
-        aria-label={t("lang.choose")}
+        aria-label={`+${LANGUAGES.length - codes.length} ${t("lang.choose")}`}
       >
         +{LANGUAGES.length - codes.length}
       </button>
@@ -117,15 +117,37 @@ export function LanguagePicker({
 
   // Focus once. The parent redraws on every spoken sentence, and taking focus
   // back each time threw a keyboard user to the top of the list.
-  useEffect(() => ref.current?.focus(), []);
-
+  // On the way out, focus goes back to whatever opened the list. The root is
+  // asked, not the document, because in the extension that is a shadow root.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    const root = ref.current?.getRootNode() as Document | ShadowRoot | undefined;
+    const opener = root?.activeElement as HTMLElement | null | undefined;
+    ref.current?.focus();
+    return () => opener?.focus?.();
+  }, []);
+
+  /** Escape closes, and Tab goes round inside the list rather than behind it. */
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      onClose();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const stops = ref.current?.querySelectorAll<HTMLElement>("button");
+    const first = stops?.[0];
+    const last = stops?.[stops.length - 1];
+    if (!first || !last) return;
+    const root = ref.current?.getRootNode() as Document | ShadowRoot;
+    const at = root.activeElement;
+    if (e.shiftKey && (at === first || at === ref.current)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && at === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   const speak = LANGUAGES.filter((l) => l.voice);
   const textOnly = LANGUAGES.filter((l) => !l.voice);
@@ -133,6 +155,7 @@ export function LanguagePicker({
   return (
     <div
       className="inv-picker-backdrop"
+      onKeyDown={onKeyDown}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -155,7 +178,7 @@ export function LanguagePicker({
               key={l.code}
               type="button"
               className="inv-lang"
-              lang={l.code}
+              lang={htmlLang(l.code)}
               dir={l.dir}
               aria-pressed={l.code === lang}
               onClick={() => onPick(l.code)}
@@ -173,7 +196,7 @@ export function LanguagePicker({
               key={l.code}
               type="button"
               className="inv-lang"
-              lang={l.code}
+              lang={htmlLang(l.code)}
               dir={l.dir}
               aria-pressed={l.code === lang}
               onClick={() => onPick(l.code)}

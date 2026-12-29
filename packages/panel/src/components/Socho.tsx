@@ -13,7 +13,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { SARVAM, getLanguage, LANGUAGES } from "@invariant/config";
+import { SARVAM, getLanguage, htmlLang, LANGUAGES } from "@invariant/config";
 import type { Rule } from "@invariant/engine";
 import type { T } from "../strings/index";
 import type { Transport } from "../types";
@@ -163,7 +163,7 @@ export function Socho({
               <textarea
                 className="inv-textarea"
                 value={transcript}
-                lang={activeLang}
+                lang={htmlLang(activeLang)}
                 dir={getLanguage(activeLang)?.dir ?? "ltr"}
                 onChange={(e) => setTranscript(e.target.value)}
               />
@@ -192,7 +192,7 @@ export function Socho({
             <textarea
               className="inv-textarea"
               value={typed}
-              lang={activeLang}
+              lang={htmlLang(activeLang)}
               dir={getLanguage(activeLang)?.dir ?? "ltr"}
               placeholder={t("socho.typePlaceholder")}
               onChange={(e) => setTyped(e.target.value)}
@@ -219,7 +219,7 @@ export function Socho({
                   <div className="inv-transcript-tag">
                     {getLanguage(a.lang)?.endonym ?? a.lang}
                   </div>
-                  <div lang={a.lang} dir={getLanguage(a.lang)?.dir ?? "ltr"}>
+                  <div lang={htmlLang(a.lang)} dir={getLanguage(a.lang)?.dir ?? "ltr"}>
                     {a.transcript}
                   </div>
                 </div>
@@ -248,7 +248,7 @@ export function Socho({
           {(current.rule.kind === "sort" || current.rule.kind === "try_all") && (
             <div className="inv-rule-card">
               <div style={{ color: "var(--text-dim)", fontSize: 12 }}>{t("socho.confirmLead")}</div>
-              <b lang={current.lang} dir={getLanguage(current.lang)?.dir ?? "ltr"}>
+              <b lang={htmlLang(current.lang)} dir={getLanguage(current.lang)?.dir ?? "ltr"}>
                 {current.readback}
               </b>
               <div style={{ color: "var(--text-dim)", fontSize: 12, marginTop: 2 }}>

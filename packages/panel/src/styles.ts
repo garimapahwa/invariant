@@ -21,7 +21,7 @@ export const PANEL_CSS = `
   --line:    #e4e0d8;
   --line-soft: #efece5;
   --text:    #15181c;
-  --text-dim:#6b7280;
+  --text-dim:#5f6673;
   --ink:     #15181c;
 
   --marigold:#e8920c;
@@ -181,7 +181,7 @@ export const PANEL_CSS = `
   display: flex; flex-direction: column; gap: 1px; align-items: flex-start;
 }
 .inv-tab b { font-size: 13px; font-weight: 600; line-height: 1.35; }
-.inv-tab span { font-size: 10.5px; opacity: .8; line-height: 1.35; }
+.inv-tab span { font-size: 10.5px; line-height: 1.35; }
 .inv[data-script="Arabic"] .inv-tab b, .inv[data-script="Arabic"] .inv-tab span { line-height: 1.9; }
 .inv-tab:hover:not(:disabled) { color: var(--text); }
 .inv-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--ink); }

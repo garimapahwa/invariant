@@ -20,7 +20,7 @@ import {
   useStoredLang,
   useVoice,
 } from "@invariant/panel";
-import { PRODUCT } from "@invariant/config";
+import { PRODUCT, htmlLang } from "@invariant/config";
 import { createWebTransport } from "@/lib/transport";
 import type { DemoQuestion } from "@/lib/questions";
 
@@ -179,7 +179,7 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
                   }}
                 >
                   <b>{s.label}</b>
-                  <span lang={s.lang}>{s.text}</span>
+                  <span lang={htmlLang(s.lang)}>{s.text}</span>
                   <small>{s.hint}</small>
                 </button>
               ))}

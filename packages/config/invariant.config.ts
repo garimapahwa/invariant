@@ -209,6 +209,14 @@ export function getLanguage(code: string): Language | undefined {
 }
 
 /**
+ * The code to put in an HTML `lang` attribute. Sarvam calls Odia `od`, but the
+ * registered code that browsers and screen readers know is `or`.
+ */
+export function htmlLang(code: string): string {
+  return code === "od-IN" ? "or-IN" : code;
+}
+
+/**
  * Technical words that stay in English in every language. The student is
  * learning to read these on the page; translating them defeats the point.
  */

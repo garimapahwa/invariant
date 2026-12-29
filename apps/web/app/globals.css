@@ -7,7 +7,7 @@
   --line: #e6e2da;
   --line-soft: #f0ede6;
   --ink: #15181c;
-  --dim: #6b7280;
+  --dim: #5f6673;
   --marigold: #e8920c;
   --marigold-soft: #fdf4e4;
   --marigold-line: #f2d8a4;
@@ -103,7 +103,7 @@ a { color: inherit; }
 .mock-q h4 { margin: 0 0 4px; font-size: 14px; }
 .mock-q p { margin: 0 0 9px; color: var(--dim); line-height: 1.55; }
 .mock-q code {
-  font-family: var(--mono); font-size: 11.5px;
+  font-family: var(--mono); font-size: 11.5px; color: var(--ink);
   background: var(--raised); padding: 1px 5px; border-radius: 4px;
 }
 .mock-side { padding: 16px; background: var(--cream); font-size: 12.5px; }

@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { getLanguage } from "@invariant/config";
+import { getLanguage, htmlLang } from "@invariant/config";
 import type { T } from "../strings/index";
 import type { Transport } from "../types";
 import { TransportError } from "../types";
@@ -112,7 +112,7 @@ export function Chat({
           <div
             key={i}
             className={m.role === "user" ? "inv-msg inv-msg-user" : "inv-msg inv-msg-bot"}
-            lang={m.lang}
+            lang={htmlLang(m.lang)}
             dir={getLanguage(m.lang)?.dir ?? "ltr"}
           >
             {m.content}
@@ -123,7 +123,7 @@ export function Chat({
       </div>
 
       {followUps.length > 0 && !busy && (
-        <div className="inv-chips" lang={lang} dir={dir}>
+        <div className="inv-chips" lang={htmlLang(lang)} dir={dir}>
           {followUps.map((q, i) => (
             <button key={i} type="button" className="inv-chip" onClick={() => void ask(q)}>
               {q}
@@ -142,7 +142,7 @@ export function Chat({
         <input
           className="inv-input"
           value={draft}
-          lang={lang}
+          lang={htmlLang(lang)}
           dir={dir}
           placeholder={t("chat.placeholder")}
           onChange={(e) => setDraft(e.target.value)}
