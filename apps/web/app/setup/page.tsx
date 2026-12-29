@@ -100,6 +100,12 @@ export default function Setup() {
               <div className="step-mock">
                 leetcode.com/problems/{EXTENSION.testableSlug} &nbsp;·&nbsp; <b>⌘K</b>
               </div>
+              <p style={{ marginTop: 9 }}>
+                The extension talks to one server and nothing else:{" "}
+                <code>{PRODUCT.site}</code>. That is this site. If you built the extension
+                yourself from a fork, that origin has to match{" "}
+                <code>host_permissions</code> in its manifest or every request will fail.
+              </p>
             </div>
           </div>
         </div>
@@ -126,6 +132,21 @@ export default function Setup() {
               <span>The page it is injected into cannot see or reach them.</span>
             </p>
           </div>
+        </section>
+
+        <section style={{ borderTop: "1px solid var(--line)", marginTop: 20 }}>
+          <div className="sec-head">
+            <h2>Share it</h2>
+            <p>One link, no install, nothing to sign into.</p>
+          </div>
+          <div className="step-mock" style={{ fontSize: 15 }}>
+            <a href={PRODUCT.site}>{PRODUCT.site}</a>
+          </div>
+          <p className="fine" style={{ marginTop: 10 }}>
+            Anyone can open that and try the whole round on our own questions — the retelling, the
+            doubts, their own idea, and the smallest case that breaks it. The extension is only
+            needed for using it on someone else&apos;s question page.
+          </p>
         </section>
 
         <p style={{ marginTop: 30 }}>

@@ -309,8 +309,27 @@ into Saaras so the round trip is tested rather than each half in isolation.
 
 ### Deploying
 
-Vercel, with **Root Directory `apps/web`** and `SARVAM_API_KEY` set in the
-project's environment variables. There is no `.env.local` in a deployment.
+Already deployed, at the link at the top. `vercel.json` at the repo root sets
+the framework, the install and build commands and the output directory, so
+there is no Root Directory to configure in a dashboard — a plain
+`vercel deploy --prod` from the root works.
+
+```bash
+node scripts/deploy-vercel.mjs --prod
+```
+
+That reads `SARVAM_API_KEY` from `.env.local` and splices it into the CLI's
+argv rather than a shell command, so the key stays out of shell history and
+transcripts. There is no `.env.local` in a deployment; the variable is set on
+the deployment itself.
+
+The repo is connected, so a push to `main` deploys on its own.
+
+**Use the production alias, never a per-deployment URL.** Vercel puts
+Deployment Protection on every `invariant-<hash>-<org>.vercel.app`, so those
+open for the project owner and show everybody else a login screen. Only
+`invariant-gamma.vercel.app` is public. This is an easy way to hand out a link
+that quietly works for you and nobody else.
 
 ---
 

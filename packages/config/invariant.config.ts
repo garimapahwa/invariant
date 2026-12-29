@@ -21,6 +21,18 @@ export const PRODUCT = {
   /** Not affiliated with LeetCode. Shown in the footer of both surfaces. */
   disclaimer: "Not affiliated with LeetCode.",
   repo: "https://github.com/garimapahwa/invariant",
+  /**
+   * Where this is deployed, and the only server the extension talks to.
+   *
+   * Use the production alias, never a per-deployment URL: Vercel puts
+   * Deployment Protection on those, so `invariant-abc123-….vercel.app` opens
+   * for the owner and shows everyone else a login screen.
+   *
+   * `host_permissions` in apps/extension/public/manifest.json has to carry this
+   * same origin. A manifest cannot import, so that one copy is by hand — if the
+   * two drift, the extension loads and then fails every request.
+   */
+  site: "https://invariant-gamma.vercel.app",
 } as const;
 
 /* ------------------------------------------------------------------ *

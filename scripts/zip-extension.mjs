@@ -157,6 +157,32 @@ if (!entries.some((e) => e.name === "manifest.json")) {
   process.exit(1);
 }
 
+/*
+ * A content script is injected as a classic script, never a module, so a static
+ * `import` at the top of content.js throws and the extension does nothing on
+ * the page — it loads, reports no error, and the shortcut just never works.
+ *
+ * Rollup produces exactly that the moment both entries import the same module
+ * and it hoists one into a shared chunk. It has happened once. Refuse to pack
+ * it rather than ship a zip that installs cleanly and does nothing.
+ */
+{
+  const content = entries.find((e) => e.name === "content.js");
+  if (content) {
+    const head = readFileSync(content.full, "utf8").slice(0, 2000);
+    const bad = head.match(/^\s*import\s*[{*"']/) ?? head.match(/^\s*import\s+\w/);
+    if (bad) {
+      console.error(
+        "content.js starts with an ES import, so Chrome will not run it:\n" +
+          `  ${head.slice(0, 120)}…\n` +
+          "Rollup has split a shared chunk out. Stop the entries sharing a module\n" +
+          "(see the comment in apps/extension/src/background.ts) and build again.",
+      );
+      process.exit(1);
+    }
+  }
+}
+
 mkdirSync(dirname(OUT), { recursive: true });
 const buf = zip(entries);
 writeFileSync(OUT, buf);

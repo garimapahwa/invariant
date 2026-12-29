@@ -13,9 +13,19 @@
 /**
  * Where our routes live. Swapped at build time for a local server.
  *
- * This must match `host_permissions` in manifest.json. If the two drift, the
- * extension loads, the palette opens, and every single request fails with an
- * opaque network error — so change both or neither.
+ * Deliberately a literal, and deliberately NOT imported from @invariant/config,
+ * even though `PRODUCT.site` holds the same value.
+ *
+ * The moment both entries import that module, Rollup hoists it into a shared
+ * chunk and content.js begins with `import ... from "./invariant.config.js"`.
+ * The service worker is fine with that — the manifest declares it
+ * `"type": "module"` — but Chrome injects a content script as a CLASSIC script,
+ * so the import throws and the extension silently does nothing on the page. It
+ * loads, it shows no error, and ⌘K does not work.
+ *
+ * So this value is kept in three places by hand: here, `PRODUCT.site`, and
+ * `host_permissions` in manifest.json. PRODUCT.site is the canonical one.
+ * Change all three or none.
  */
 const SERVER = (import.meta.env?.VITE_INVARIANT_SERVER as string | undefined)
   ?? "https://invariant-gamma.vercel.app";

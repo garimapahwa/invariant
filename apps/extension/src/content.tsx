@@ -39,7 +39,7 @@ import { EXTENSION, PRODUCT, getLanguage } from "@invariant/config";
 import { createExtensionTransport } from "./transport";
 
 const HOST_ID = "invariant-root";
-const DEMO_URL = "https://invariant-gamma.vercel.app/demo";
+const DEMO_URL = `${PRODUCT.site}/demo`;
 
 /* ------------------------------------------------------------------ *
  * reading the page
