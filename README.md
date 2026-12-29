@@ -356,12 +356,38 @@ that does not.
   walkthrough came back in Hindi and passed the leak check, and the chatbot
   refused to hand over the answer in both English and Hindi on the real URL.
 
+**The extension, driven in real Chrome on the real page.** Not a mock: the built
+`dist/` loaded into Chrome for Testing, on
+`leetcode.com/problems/non-overlapping-intervals`, driven over CDP.
+
+- Service worker registered; `#invariant-root` mounted; shadow root open with
+  19,586 characters of CSS inside it; exactly one element added to the page.
+- ⌘K opened the palette, Escape closed it, the launcher pill rendered, and all
+  five tabs appeared with Socho enabled — 435 is correctly recognised as
+  testable.
+- The documented selector matched and returned **895 characters** of question
+  text, so reading the question off a live page works.
+- A doubt typed into the bar went content script → service worker → the live
+  deployment → Sarvam and came back as a real answer with three follow-up
+  chips, and **it did not leak the selection rule**.
+- The full round: "jo interval sabse chhota hai woh pehle lo" became *"take the
+  booking with the shortest duration first"*, and the engine broke it —
+
+  ```
+  Galat Jawab / Wrong Answer
+  7508 of 7547 cases passed
+  INPUT  [0,3] [2,4] [3,5]
+  YOUR OUTPUT 1        EXPECTED 2
+  ```
+
+  which is exactly the counterexample the Vitest suite pins, and the words
+  *Accepted*, *Correct* and *Proved* appear nowhere.
+
 **Not verified:**
 
-- **The extension has not been loaded into Chrome and tested on a live problem
-  page.** It builds, it typechecks, the zip is valid, and the service worker's
-  allowlist is in place — but nobody has pressed ⌘K on leetcode.com/problems/435
-  yet, so nothing here should be read as saying it works there.
+- The microphone path was not exercised. Chrome was driven without a real audio
+  input, so speaking an approach — as opposed to typing one — has only been
+  tested through `/api/transcribe` directly, never through the browser.
 - `sarvam-translate:v1` rate-limits under load. A handful of interface keys in
   the smaller languages kept their English after three retries; the per-language
   counts are visible by diffing `generated/*.json` against `source.ts`.
