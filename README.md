@@ -383,11 +383,30 @@ that does not.
   which is exactly the counterexample the Vitest suite pins, and the words
   *Accepted*, *Correct* and *Proved* appear nowhere.
 
+**The microphone, layer by layer.** Bulbul was asked to say *"जो interval सबसे
+छोटा है वो पहले लो"*, and that wav was handed to Chrome as a fake audio device,
+so the browser genuinely captured speech. Every layer was checked separately:
+
+- `getUserMedia` inside a LeetCode page returns a working track, so a content
+  script can reach the microphone there.
+- `MediaRecorder` produces `audio/webm;codecs=opus`. Saaras accepts that — it
+  is not the wav-only API we half expected.
+- A multipart upload **from inside the extension's own service worker** to the
+  live route returned `200` and the transcript
+  *"जो interval सबसे छोटा है, वो पहले लो।"* — Sarvam's own voice, round-tripped
+  through Sarvam's own ears, with `interval` correctly kept in Latin script.
+- `/api/transcribe` returns 200 for both wav and webm.
+
 **Not verified:**
 
-- The microphone path was not exercised. Chrome was driven without a real audio
-  input, so speaking an approach — as opposed to typing one — has only been
-  tested through `/api/transcribe` directly, never through the browser.
+- **Press-and-hold in the real panel has not produced a transcript end to end.**
+  Driving the mic button with synthesised pointer events against the fake audio
+  device, recording starts and stops correctly — the button flips to "Release to
+  stop" — but the panel then shows the generic Sarvam error rather than a
+  transcript. Every layer underneath it passes on its own, so this looks like
+  the test harness rather than the product, but that is a guess and it is not
+  evidence. **Hold the mic once yourself before claiming voice input works.**
+  Typing an approach is verified end to end and is unaffected.
 - `sarvam-translate:v1` rate-limits under load. A handful of interface keys in
   the smaller languages kept their English after three retries; the per-language
   counts are visible by diffing `generated/*.json` against `source.ts`.
