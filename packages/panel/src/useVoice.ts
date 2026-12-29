@@ -13,6 +13,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getLanguage } from "@invariant/config";
 import type { Transport } from "./types";
 
 export type VoiceState = "idle" | "loading" | "speaking" | "paused" | "error";
@@ -245,6 +246,17 @@ export function useVoice(
         setState("idle");
         return;
       }
+
+      // Twelve of the 23 languages have no voice yet. Asking Bulbul for one is
+      // a guaranteed 400, and the panel would show "Sarvam did not answer",
+      // which is both wrong and alarming — the retelling is sitting right
+      // there. Show it and stop, rather than reporting a failure.
+      if (!getLanguage(lang)?.voice) {
+        setState("idle");
+        setCurrent(-1);
+        return;
+      }
+
       await playFrom(list, 0, run);
     },
     [killSource, lang, onError, playFrom, questionText, sentences, transport],

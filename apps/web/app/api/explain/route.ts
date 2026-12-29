@@ -61,14 +61,41 @@ async function retell(
   writeIn: string,
   variant: number,
 ): Promise<string[]> {
-  for (const temperature of [0.7, 0.3]) {
-    const raw = await complete({
-      model: SARVAM.llm.model,
-      messages: explainMessages({ ...q, text: questionText }, writeIn, variant),
-      schema: EXPLAIN_SCHEMA,
-      maxTokens: 1200,
-      temperature,
-    });
+  /*
+   * Retry across the STORY as well as the temperature.
+   *
+   * Some stories reliably break the model: asked for variant 0 in English it
+   * returns an empty retelling every time, at any temperature, while variant 1
+   * on the same question works. Retrying the same prompt twice therefore fixed
+   * nothing, and because the 12 text-only languages are all written in English
+   * first, one bad story took out half the language list — and English itself,
+   * which is the default for anyone who does not change it.
+   *
+   * So later attempts move to a different everyday story. The student gets a
+   * retelling; which story it uses is not something they asked for.
+   */
+  const attempts = [
+    { temperature: 0.7, variant },
+    { temperature: 0.3, variant },
+    { temperature: 0.6, variant: variant + 1 },
+    { temperature: 0.5, variant: variant + 2 },
+  ];
+
+  for (const attempt of attempts) {
+    let raw: string;
+    try {
+      raw = await complete({
+        model: SARVAM.llm.model,
+        messages: explainMessages({ ...q, text: questionText }, writeIn, attempt.variant),
+        schema: EXPLAIN_SCHEMA,
+        maxTokens: 1200,
+        temperature: attempt.temperature,
+      });
+    } catch (err) {
+      // A rate limit is worth surfacing; anything else gets another story.
+      if (err instanceof SarvamError && err.status === 429) throw err;
+      continue;
+    }
 
     let parsed: { sentences?: unknown };
     try {
