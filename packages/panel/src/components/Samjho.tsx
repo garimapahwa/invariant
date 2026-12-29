@@ -1,0 +1,99 @@
+/**
+ * Samjho — the retelling.
+ *
+ * The explanation as text, with the sentence being spoken highlighted, and the
+ * transport controls underneath. "Explain it differently" asks for a new
+ * everyday story rather than a reworded version of the same one.
+ */
+
+import { getLanguage } from "@invariant/config";
+import type { T } from "../strings/index";
+import type { Voice } from "../useVoice";
+
+export function Samjho({ voice, lang, t }: { voice: Voice; lang: string; t: T }) {
+  const language = getLanguage(lang);
+  const speaking = voice.state === "speaking";
+  const paused = voice.state === "paused";
+  const hasText = voice.sentences.length > 0;
+
+  return (
+    <div>
+      <p className="inv-lead">{hasText ? t("samjho.lead") : t("samjho.press")}</p>
+
+      {voice.state === "loading" && !hasText && <p className="inv-lead">{t("socho.thinking")}</p>}
+
+      {hasText && (
+        <div className="inv-sentences" lang={lang} dir={language?.dir ?? "ltr"}>
+          {voice.sentences.map((s, i) => (
+            <p
+              key={i}
+              data-current={i === voice.current ? "true" : "false"}
+              data-done={voice.current > i ? "true" : "false"}
+            >
+              {s}
+            </p>
+          ))}
+        </div>
+      )}
+
+      {hasText && (
+        <div className="inv-controls">
+          {speaking ? (
+            <button type="button" className="inv-btn" onClick={voice.pause}>
+              {t("voice.pause")}
+            </button>
+          ) : (
+            paused && (
+              <button type="button" className="inv-btn" onClick={voice.resume}>
+                {t("voice.resume")}
+              </button>
+            )
+          )}
+          <button type="button" className="inv-btn" onClick={voice.replay}>
+            {t("voice.replay")}
+          </button>
+          <button
+            type="button"
+            className="inv-btn"
+            onClick={voice.slower}
+            aria-label={t("voice.slower")}
+          >
+            {t("voice.slower")}
+          </button>
+          <button
+            type="button"
+            className="inv-btn"
+            onClick={voice.faster}
+            aria-label={t("voice.faster")}
+          >
+            {t("voice.faster")}
+          </button>
+          <button
+            type="button"
+            className="inv-btn"
+            onClick={voice.stop}
+            disabled={!speaking && !paused}
+          >
+            {t("voice.stop")}
+          </button>
+          <span className="inv-pace" aria-live="polite">
+            {t("voice.speed")} {voice.pace.toFixed(2)}×
+          </span>
+        </div>
+      )}
+
+      {hasText && (
+        <div className="inv-btn-row" style={{ marginTop: 12 }}>
+          <button
+            type="button"
+            className="inv-btn"
+            onClick={() => void voice.start(Date.now() % 1000)}
+            disabled={voice.state === "loading"}
+          >
+            {t("voice.again")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

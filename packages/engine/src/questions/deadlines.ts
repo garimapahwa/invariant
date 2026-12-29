@@ -9,8 +9,8 @@
  * Make the worst lateness across all of them as small as possible.
  */
 
-import type { Question, SortRule, Step, Trace } from "../types.js";
-import { multisetsRange, permutations } from "../combinatorics.js";
+import type { Question, SortRule, Step, Trace } from "../types.ts";
+import { multisetsRange, permutations } from "../combinatorics.ts";
 
 export interface Assignment {
   time: number;

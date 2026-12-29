@@ -6,7 +6,7 @@
  * decides pass or fail — the AI never does.
  */
 
-import type { Failure, Question, Rule, RuleReport, SortRule } from "./types.js";
+import type { Failure, Question, Rule, RuleReport, SortRule } from "./types.ts";
 
 /** Did the rule lose to the best answer on this case? */
 function lost(objective: "maximize" | "minimize", yours: number, best: number): boolean {

@@ -6,7 +6,7 @@ import {
   testRule,
   type DeadlinesCase,
   type SortRule,
-} from "../src/index.js";
+} from "../src/index.ts";
 
 const rule = (key: string, direction: "asc" | "desc"): SortRule => ({
   kind: "sort",

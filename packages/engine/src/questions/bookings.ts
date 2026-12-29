@@ -12,8 +12,8 @@
  *   total bookings − the most we can keep.
  */
 
-import type { Question, SortRule, Step, Trace } from "../types.js";
-import { combinationsRange, subsets } from "../combinatorics.js";
+import type { Question, SortRule, Step, Trace } from "../types.ts";
+import { combinationsRange, subsets } from "../combinatorics.ts";
 
 export interface Booking {
   start: number;

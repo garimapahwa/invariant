@@ -1,0 +1,170 @@
+/**
+ * The panel. Opens from the right on both surfaces.
+ *
+ * The voice button is deliberately not rendered here — it belongs at the top
+ * right of the question, which sits in a different place on the demo page than
+ * it does over a live problem page. The host renders it and hands the same
+ * `voice` object to this component, so the two stay in step.
+ */
+
+import { useEffect, useState } from "react";
+import { PRODUCT, getLanguage } from "@invariant/config";
+import type { Rule } from "@invariant/engine";
+import { makeT } from "./strings/index";
+import type { PanelProps, TabId } from "./types";
+import type { Voice } from "./useVoice";
+import { Samjho } from "./components/Samjho";
+import { Check } from "./components/Check";
+import { Socho } from "./components/Socho";
+import { Parkho } from "./components/Parkho";
+import { Chat } from "./components/Chat";
+
+/** Which Noto face this language needs, for the data-script hook in the CSS. */
+export function scriptOf(lang: string): string {
+  const font = getLanguage(lang)?.font ?? "Inter";
+  if (font.includes("Nastaliq") || font.includes("Naskh")) return "Arabic";
+  if (font.includes("Ol Chiki")) return "OlChiki";
+  if (font.includes("Meetei")) return "MeeteiMayek";
+  const m = font.match(/Noto Sans (\w+)/);
+  return m ? (m[1] as string) : "Latin";
+}
+
+export function Panel({
+  question,
+  transport,
+  lang,
+  voice,
+  demoUrl,
+  showNotAffiliated,
+  prefill,
+  theme = "dark",
+}: PanelProps & { voice: Voice; theme?: "dark" | "light" }) {
+  const t = makeT(lang);
+  const [tab, setTab] = useState<TabId>("samjho");
+  const [confirmed, setConfirmed] = useState<{ rule: Rule; readback: string } | null>(null);
+
+  const canTest = question.engineId !== null;
+  const language = getLanguage(lang);
+
+  // A sample answer picked on the demo page lands in Socho, ready to run.
+  useEffect(() => {
+    if (prefill && canTest) setTab("socho");
+  }, [prefill, canTest]);
+
+  const onConfirmed = (rule: Rule, readback: string) => {
+    setConfirmed({ rule, readback });
+    setTab("parkho");
+  };
+
+  const tabs: { id: TabId; enabled: boolean }[] = [
+    { id: "samjho", enabled: true },
+    { id: "check", enabled: canTest },
+    { id: "socho", enabled: canTest },
+    { id: "parkho", enabled: canTest && confirmed !== null },
+    { id: "chat", enabled: true },
+  ];
+
+  return (
+    <div
+      className="inv inv-panel"
+      data-theme={theme}
+      data-script={scriptOf(lang)}
+      dir={language?.dir ?? "ltr"}
+    >
+      <header className="inv-head">
+        <div className="inv-brand">
+          <b>{PRODUCT.name}</b>
+          <span>{PRODUCT.tagline}</span>
+        </div>
+      </header>
+
+      <nav className="inv-tabs" role="tablist">
+        {tabs.map(({ id, enabled }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            className="inv-tab"
+            aria-selected={tab === id}
+            disabled={!enabled}
+            onClick={() => setTab(id)}
+          >
+            <b>{t(`tab.${id}` as never)}</b>
+            <span>{t(`tab.${id}.sub` as never)}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="inv-body" role="tabpanel">
+        {voice.error && tab === "samjho" && <div className="inv-error">{t("error.sarvam")}</div>}
+
+        {tab === "samjho" && <Samjho voice={voice} lang={lang} t={t} />}
+
+        {tab === "check" &&
+          (canTest ? (
+            <Check
+              engineId={question.engineId as string}
+              onExplainDifferently={() => {
+                setTab("samjho");
+                void voice.start(Date.now() % 1000);
+              }}
+              t={t}
+            />
+          ) : (
+            <CannotTest demoUrl={demoUrl} t={t} />
+          ))}
+
+        {tab === "socho" &&
+          (canTest ? (
+            <Socho
+              transport={transport}
+              engineId={question.engineId as string}
+              lang={lang}
+              onConfirmed={onConfirmed}
+              prefill={prefill}
+              t={t}
+            />
+          ) : (
+            <CannotTest demoUrl={demoUrl} t={t} />
+          ))}
+
+        {tab === "parkho" &&
+          (canTest && confirmed ? (
+            <Parkho
+              engineId={question.engineId as string}
+              rule={confirmed.rule}
+              readback={confirmed.readback}
+              onAgain={() => {
+                setConfirmed(null);
+                setTab("socho");
+              }}
+              t={t}
+            />
+          ) : (
+            <CannotTest demoUrl={demoUrl} t={t} />
+          ))}
+
+        {tab === "chat" && (
+          <Chat transport={transport} questionText={question.text} lang={lang} t={t} />
+        )}
+      </div>
+
+      {showNotAffiliated && <footer className="inv-foot">{t("ext.notAffiliated")}</footer>}
+    </div>
+  );
+}
+
+function CannotTest({ demoUrl, t }: { demoUrl?: string; t: ReturnType<typeof makeT> }) {
+  return (
+    <div className="inv-card">
+      <p style={{ margin: 0 }}>{t("ext.cantTest")}</p>
+      {demoUrl && (
+        <div className="inv-btn-row" style={{ marginTop: 11 }}>
+          <a className="inv-btn inv-btn-primary" href={demoUrl} target="_blank" rel="noreferrer">
+            {t("ext.demoLink")}
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}

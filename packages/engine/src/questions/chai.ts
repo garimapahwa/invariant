@@ -9,8 +9,8 @@
  * A case *is* an arrival order: the list as given is who turned up first.
  */
 
-import type { Question, SortRule, Step, Trace } from "../types.js";
-import { arrangementsRange, permutations } from "../combinatorics.js";
+import type { Question, SortRule, Step, Trace } from "../types.ts";
+import { arrangementsRange, permutations } from "../combinatorics.ts";
 
 export interface Order {
   /** How long this order takes to make. */

@@ -4,9 +4,9 @@
  * Pure TypeScript. No network, no AI, no randomness, no clock.
  */
 
-export * from "./types.js";
-export * from "./combinatorics.js";
-export * from "./testRule.js";
+export * from "./types.ts";
+export * from "./combinatorics.ts";
+export * from "./testRule.ts";
 
 export {
   bookingsQuestion,
@@ -16,7 +16,7 @@ export {
   type Booking,
   type BookingsCase,
   type BookingKey,
-} from "./questions/bookings.js";
+} from "./questions/bookings.ts";
 
 export {
   chaiQuestion,
@@ -24,7 +24,7 @@ export {
   type Order,
   type ChaiCase,
   type ChaiKey,
-} from "./questions/chai.js";
+} from "./questions/chai.ts";
 
 export {
   deadlinesQuestion,
@@ -32,12 +32,12 @@ export {
   type Assignment,
   type DeadlinesCase,
   type DeadlineKey,
-} from "./questions/deadlines.js";
+} from "./questions/deadlines.ts";
 
-import { bookingsQuestion, type Booking, type BookingsCase } from "./questions/bookings.js";
-import { chaiQuestion, type ChaiCase } from "./questions/chai.js";
-import { deadlinesQuestion, type DeadlinesCase } from "./questions/deadlines.js";
-import type { Question } from "./types.js";
+import { bookingsQuestion, type Booking, type BookingsCase } from "./questions/bookings.ts";
+import { chaiQuestion, type ChaiCase } from "./questions/chai.ts";
+import { deadlinesQuestion, type DeadlinesCase } from "./questions/deadlines.ts";
+import type { Question } from "./types.ts";
 
 export type QuestionId = "bookings" | "chai" | "deadlines";
 

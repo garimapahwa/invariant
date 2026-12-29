@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Invariant",
+  "version": "0.1.0",
+  "description": "Change the language. The logic stays the same. Hear a coding question retold in your own language, then have your own approach tested.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Invariant"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://leetcode.com/problems/*"],
+      "exclude_matches": [
+        "https://leetcode.com/contest/*",
+        "https://leetcode.com/problems/*/submissions/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": ["https://invariant-demo.vercel.app/*"],
+  "permissions": ["storage"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

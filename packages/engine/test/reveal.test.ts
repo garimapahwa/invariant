@@ -8,7 +8,7 @@ import {
   multisets,
   arrangements,
   theReveal,
-} from "../src/index.js";
+} from "../src/index.ts";
 
 describe("the reveal", () => {
   it("shortest-first breaks the bookings and the assignments, but not the chai stall", () => {
