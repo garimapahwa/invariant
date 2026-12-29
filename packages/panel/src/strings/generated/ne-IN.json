@@ -78,5 +78,14 @@
   "m.speak": "बोल्नुहोस्।",
   "chat.send": "Ask",
   "chat.oneHint": "One hint at a time. I will not hand you the answer.",
-  "m.question": "प्रश्न"
+  "m.question": "प्रश्न",
+  "spot.working": "त्यसमा काम गर्दैछु...",
+  "spot.listening": "सुन्दै... पठाउनको लागि छोड्दै",
+  "spot.close": "बन्द गर्नुहोस्",
+  "spot.placeholder": "यो प्रश्नको बारेमा सोध्नुहोस्...",
+  "spot.open": "यो प्रश्नको बारेमा सोध्नुहोस्।",
+  "spot.mic": "बोल्नको लागि रोक्नुहोस्।",
+  "samjho.walkthrough": "यसको बारेमा कसरी सोच्ने",
+  "chat.followUps": "अर्को सोध्नुहोस्",
+  "samjho.followUps": "तपाईं अर्को सोध्न सक्नुहुन्छ।"
 }

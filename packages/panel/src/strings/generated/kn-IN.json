@@ -78,5 +78,14 @@
   "m.question": "Question",
   "m.result": "Result",
   "m.speak": "ಮಾತಾಡಿ",
-  "chat.send": "Ask"
+  "chat.send": "Ask",
+  "spot.close": "Close ಮಾಡಿ",
+  "spot.mic": "ಮಾತಾಡೋಕೆ hold ಮಾಡಿ",
+  "spot.open": "ಈ question-ನ ಕೇಳಿ",
+  "spot.placeholder": "ಈ question-ನ ಕೇಳಿ…",
+  "spot.working": "ಅದರ ಮೇಲೆ work ಮಾಡ್ತಾ ಇದ್ದೀನಿ…",
+  "spot.listening": "Listening… release to send ಮಾಡೋಕೆ",
+  "samjho.followUps": "ನೀವು next ಕೇಳಬಹುದು",
+  "samjho.walkthrough": "ಅದರ ಬಗ್ಗೆ ಹೇಗೆ think ಮಾಡೋದು",
+  "chat.followUps": "Next ಕೇಳಿ"
 }

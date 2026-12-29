@@ -20,6 +20,14 @@ export interface ExplainRequest {
 export interface ExplainResponse {
   /** Broken into sentences so audio can start on the first one. */
   sentences: string[];
+  /**
+   * The reasoning, as numbered steps in the student's language: what the
+   * question is really asking, what is being traded against what, what to
+   * watch out for. Never the answer, and never the name of a method.
+   */
+  walkthrough?: string[];
+  /** Questions the student could ask next, in their language. */
+  followUps?: string[];
 }
 
 export interface SpeakRequest {
@@ -72,6 +80,8 @@ export interface ChatRequest {
 
 export interface ChatResponse {
   reply: string;
+  /** Up to three things worth asking next, in the student's language. */
+  followUps?: string[];
 }
 
 export interface Transport {
@@ -120,6 +130,8 @@ export interface PanelProps {
    * makes a second click on the same sample take effect.
    */
   prefill?: { text: string; lang: string; nonce: number };
+  /** A question typed into the palette bar: jump to the doubts tab and ask it. */
+  chatPrefill?: { text: string; nonce: number };
 }
 
 export type { Rule, RuleReport };

@@ -6,7 +6,7 @@
  */
 
 import { complete, translate, leaksSelectionRule, SarvamError } from "@/lib/sarvam";
-import { chatMessages } from "@/lib/prompts";
+import { chatMessages, followUpMessages, FOLLOWUP_SCHEMA } from "@/lib/prompts";
 import { checkLimit, visitorOf, tooMany, bad, MAX_QUESTION_CHARS, MAX_TRANSCRIPT_CHARS } from "@/lib/guard";
 import { SARVAM, getLanguage } from "@invariant/config";
 
@@ -16,6 +16,53 @@ export const maxDuration = 60;
 interface Msg {
   role: "user" | "assistant";
   content: string;
+}
+
+/** The model's own filler when it gives up on a structured reply. */
+function isPlaceholder(s: string): boolean {
+  return /^(\.{2,}|…|question|followup|follow-up|q)\s*\d*$/i.test(s.trim());
+}
+
+/**
+ * Three questions to offer as chips.
+ *
+ * Written in English and translated, even for the languages 105B writes in
+ * directly: asked for a short structured list in Hindi or Tamil the model
+ * tends to return "..." for every item, while the same request in English
+ * comes back clean. translate() returns its input unchanged for en-IN.
+ *
+ * Best effort by design: if this call fails, times out or comes back malformed,
+ * the student gets their reply with no chips rather than an error.
+ */
+async function suggestFollowUps(
+  questionText: string,
+  lang: string,
+  lastQuestion: string,
+  lastReply: string,
+): Promise<string[]> {
+  try {
+    const raw = await complete({
+      model: SARVAM.llm.model,
+      messages: followUpMessages(questionText, "en-IN", lastQuestion, lastReply),
+      schema: FOLLOWUP_SCHEMA,
+      maxTokens: 400,
+      temperature: 0.7,
+    });
+
+    const parsed = JSON.parse(raw) as { followUps?: unknown };
+    const list = Array.isArray(parsed.followUps)
+      ? parsed.followUps
+          .filter((s): s is string => typeof s === "string" && /\p{L}/u.test(s))
+          .map((s) => s.trim())
+          .filter((s) => !isPlaceholder(s))
+          .slice(0, 3)
+      : [];
+
+    if (list.length === 0) return [];
+    return await Promise.all(list.map((s) => translate(s, lang)));
+  } catch {
+    return [];
+  }
 }
 
 export async function POST(req: Request) {
@@ -95,8 +142,14 @@ export async function POST(req: Request) {
       return Response.json({ reply: language.voice ? safe : await translate(safe, lang) });
     }
 
-    const out = language.voice ? reply : await translate(reply, lang);
-    return Response.json({ reply: out.trim() });
+    const out = (language.voice ? reply : await translate(reply, lang)).trim();
+
+    // Three things worth asking next. A student who does not know what to ask
+    // is exactly the student this is for, so the chips matter — but they are a
+    // convenience, and a failure here must not cost them the reply.
+    const followUps = await suggestFollowUps(questionText, lang, message, reply);
+
+    return Response.json({ reply: out, followUps });
   } catch (err) {
     const status = err instanceof SarvamError ? err.status : 502;
     return Response.json(

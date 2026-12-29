@@ -102,6 +102,19 @@ export const SOURCE = {
   "error.noQuestion":
     "I cannot find the question text on this page. Select the question and press the button again.",
 
+  // --- the palette ---
+  "spot.open": "Ask about this question",
+  "spot.placeholder": "Ask about this question…",
+  "spot.listening": "Listening… release to send",
+  "spot.working": "Working on it…",
+  "spot.close": "Close",
+  "spot.mic": "Hold to speak",
+
+  // --- reasoning and follow-ups ---
+  "samjho.walkthrough": "How to think about it",
+  "samjho.followUps": "You could ask next",
+  "chat.followUps": "Ask next",
+
   // --- extension ---
   "ext.cantTest": "I cannot test ideas on this question yet.",
   "ext.demoLink": "Try it on our own question instead",

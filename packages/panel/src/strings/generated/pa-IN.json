@@ -78,5 +78,14 @@
   "m.question": "Question",
   "ext.notAffiliated": "LeetCode ਨਾਲ affiliated ਨਹੀਂ ਹੈ।",
   "m.speak": "ਬੋਲੋ",
-  "m.result": "Result"
+  "m.result": "Result",
+  "spot.mic": "ਬੋਲਣ ਲਈ hold ਕਰੋ",
+  "spot.working": "ਇਸ 'ਤੇ ਕੰਮ ਕਰ ਰਹੀ ਹਾਂ…",
+  "spot.close": "Close ਕਰੋ",
+  "spot.open": "ਇਸ question ਬਾਰੇ ਪੁੱਛੋ",
+  "spot.listening": "Listening… release to send ਕਰਨ ਲਈ",
+  "spot.placeholder": "ਇਸ question ਬਾਰੇ ਪੁੱਛੋ…",
+  "samjho.walkthrough": "ਇਸ ਬਾਰੇ ਕਿਵੇਂ ਸੋਚਣਾ ਹੈ",
+  "chat.followUps": "Next ਪੁੱਛੋ",
+  "samjho.followUps": "ਤੁਸੀਂ next ਪੁੱਛ ਸਕਦੇ ਹੋ"
 }

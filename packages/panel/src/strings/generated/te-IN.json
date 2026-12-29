@@ -78,5 +78,14 @@
   "ext.cantTest": "ఈ question మీద ఇంకా ideas test చేయలేను.",
   "ext.notAffiliated": "LeetCode-తో affiliated కాదు.",
   "ext.demoLink": "మా question-తో try చేసి చూడండి",
-  "m.result": "Result"
+  "m.result": "Result",
+  "spot.listening": "వినడం… release చేయడానికి పంపించడం",
+  "spot.mic": "మాట్లాడటానికి hold చేయండి",
+  "spot.working": "దాని మీద పనిచేస్తున్నాను…",
+  "spot.close": "Close చేయండి",
+  "spot.placeholder": "ఈ question అడగండి…",
+  "spot.open": "ఈ question గురించి అడగండి",
+  "samjho.walkthrough": "దాని గురించి ఎలా ఆలోచించాలి",
+  "samjho.followUps": "మీరు next అడగవచ్చు",
+  "chat.followUps": "తర్వాత అడగండి"
 }

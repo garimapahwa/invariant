@@ -78,5 +78,14 @@
   "m.question": "سوال",
   "error.rateLimit": "یہ بہت سارے سوالات ہیں، بہت جلدی۔ اسے ایک منٹ دیں۔",
   "m.speak": "بولیں۔",
-  "chat.thinking": "Thinking…"
+  "chat.thinking": "Thinking…",
+  "spot.close": "بند کریں",
+  "spot.working": "اس پر کام کر رہی ہوں...",
+  "spot.listening": "سن رہی ہوں... بھیجنے کے لیے ریلیز",
+  "spot.placeholder": "اس سوال کے بارے میں پوچھیں۔",
+  "spot.open": "اس سوال کے بارے میں پوچھیں۔",
+  "spot.mic": "بولنے کے لیے رُکیں۔",
+  "samjho.walkthrough": "اس بارے میں کیسے سوچیں",
+  "samjho.followUps": "آپ اگلا سوال پوچھ سکتے ہیں۔",
+  "chat.followUps": "اگلا سوال پوچھیں۔"
 }

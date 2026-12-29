@@ -78,5 +78,14 @@
   "m.question": "ପ୍ରଶ୍ନ",
   "ext.notAffiliated": "LeetCode ସହିତ affiliated ନୁହେଁ।",
   "m.result": "Result",
-  "m.speak": "କୁହନ୍ତୁ"
+  "m.speak": "କୁହନ୍ତୁ",
+  "spot.close": "ବନ୍ଦ କରନ୍ତୁ",
+  "spot.listening": "ଶୁଣିବା… release କରିବା ପାଇଁ ପଠାଇବା",
+  "spot.open": "ଏହି ପ୍ରଶ୍ନଟି ପଚାରନ୍ତୁ",
+  "spot.working": "ଏଥିପାଇଁ କାମ କରୁଛି…",
+  "spot.placeholder": "ଏହି ପ୍ରଶ୍ନଟି ପଚାରନ୍ତୁ…",
+  "spot.mic": "କଥା ହେବା ପାଇଁ ଧରି ରୁହନ୍ତୁ",
+  "samjho.walkthrough": "ଏ ବିଷୟରେ କିପରି ଭାବିବେ",
+  "samjho.followUps": "ଆପଣ next ପଚାରିପାରିବେ",
+  "chat.followUps": "Next ପଚାରନ୍ତୁ"
 }

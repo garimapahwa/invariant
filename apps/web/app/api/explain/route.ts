@@ -1,13 +1,29 @@
 /**
- * POST /api/explain — the retelling, as sentences.
+ * POST /api/explain — the retelling, the reasoning, and what to ask next.
+ *
+ * Three things come back:
+ *   - `sentences`, the retelling, which is what gets read aloud
+ *   - `walkthrough`, why the worked example comes out the way it does
+ *   - `followUps`, three questions this student would plausibly ask next
+ *
+ * Two 105B calls, run side by side rather than one call asking for all three.
+ * Asked for everything at once the model collapses into placeholders, and the
+ * retelling is the thing the voice button exists for, so it gets a request of
+ * its own. Only `sentences` is required: a walkthrough that fails, comes back
+ * thin, or trips the leak check is dropped, and the retelling still ships.
  *
  * The question text is never stored. It arrives, goes to 105B, and is gone when
  * the response is written. For the 12 text-only languages 105B works in English
- * and sarvam-translate:v1 carries each sentence over.
+ * and sarvam-translate:v1 carries each line over.
  */
 
-import { complete, translate, SarvamError } from "@/lib/sarvam";
-import { explainMessages, EXPLAIN_SCHEMA } from "@/lib/prompts";
+import { complete, translate, leaksSelectionRule, SarvamError } from "@/lib/sarvam";
+import {
+  explainMessages,
+  EXPLAIN_SCHEMA,
+  walkthroughMessages,
+  WALKTHROUGH_SCHEMA,
+} from "@/lib/prompts";
 import { getDemoQuestion, DEMO_QUESTIONS, type DemoQuestion } from "@/lib/questions";
 import { checkLimit, visitorOf, tooMany, bad, MAX_QUESTION_CHARS } from "@/lib/guard";
 import { SARVAM, getLanguage, LIMITS } from "@invariant/config";
@@ -25,6 +41,88 @@ function isRealSentence(s: unknown): s is string {
   if (trimmed.length < 2) return false;
   // Any letter from any script we support.
   return /\p{L}/u.test(trimmed);
+}
+
+/** Whatever the model put in an array field, as real trimmed strings. */
+function clean(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter(isRealSentence).map((s) => s.trim()) : [];
+}
+
+/**
+ * The retelling.
+ *
+ * 105B occasionally returns something schema-valid but useless — three items of
+ * "...", or literal placeholders like "sentence2". Ask once more, cooler,
+ * before giving up on it.
+ */
+async function retell(
+  q: DemoQuestion,
+  questionText: string,
+  writeIn: string,
+  variant: number,
+): Promise<string[]> {
+  for (const temperature of [0.7, 0.3]) {
+    const raw = await complete({
+      model: SARVAM.llm.model,
+      messages: explainMessages({ ...q, text: questionText }, writeIn, variant),
+      schema: EXPLAIN_SCHEMA,
+      maxTokens: 1200,
+      temperature,
+    });
+
+    let parsed: { sentences?: unknown };
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      continue; // truncated or malformed: another attempt, not an error
+    }
+
+    const sentences = clean(parsed.sentences).filter((s) => !isPlaceholder(s));
+    if (sentences.join("").length >= MIN_USEFUL_CHARS) return sentences;
+  }
+  return [];
+}
+
+/**
+ * The reasoning and the follow-ups.
+ *
+ * Always written in English and translated afterwards, even for the eleven
+ * languages 105B normally writes in directly. Asked for this particular thing
+ * in Hindi or Tamil the model returns "..." for every field; the identical
+ * request in English comes back clean. See walkthroughMessages.
+ *
+ * Best effort: a failure here costs the student the extra reading, not the
+ * retelling, so it never throws.
+ */
+async function reason(q: DemoQuestion): Promise<{ walkthrough: string[]; followUps: string[] }> {
+  const empty = { walkthrough: [], followUps: [] };
+  try {
+    const raw = await complete({
+      model: SARVAM.llm.model,
+      messages: walkthroughMessages(q, "en-IN"),
+      schema: WALKTHROUGH_SCHEMA,
+      maxTokens: 1000,
+      temperature: 0.6,
+    });
+
+    const parsed = JSON.parse(raw) as { walkthrough?: unknown; followUps?: unknown };
+    const walkthrough = clean(parsed.walkthrough).filter((s) => !isPlaceholder(s));
+    const followUps = clean(parsed.followUps)
+      .filter((s) => !isPlaceholder(s))
+      .slice(0, 3);
+
+    // All or nothing on the walkthrough: half a chain of reasoning is worse
+    // than none, because the student cannot tell a step is missing.
+    if (walkthrough.length < 2) return { walkthrough: [], followUps };
+    return { walkthrough, followUps };
+  } catch {
+    return empty;
+  }
+}
+
+/** The model's own filler, when it gives up: "sentence2", "step 3", "...". */
+function isPlaceholder(s: string): boolean {
+  return /^(sentence|step|point|item|question|followup|follow-up)\s*\d*$/i.test(s.trim());
 }
 
 export async function POST(req: Request) {
@@ -61,27 +159,19 @@ export async function POST(req: Request) {
   // 105B writes in the 11 voice languages directly; the other 12 go via English.
   const writeIn = language.voice ? lang : "en-IN";
 
+  // The walkthrough needs a worked example to talk about. An arbitrary page
+  // does not have one, so there is nothing to walk through and we do not ask.
+  const hasExample = Boolean(known && q.example.input);
+
   try {
-    // 105B occasionally returns a schema-valid but empty retelling — three
-    // items of "...". Ask once more, cooler, before giving up.
-    let sentences: string[] = [];
-    for (const temperature of [0.7, 0.3]) {
-      const raw = await complete({
-        model: SARVAM.llm.model,
-        messages: explainMessages({ ...q, text: questionText }, writeIn, body.variant ?? 0),
-        schema: EXPLAIN_SCHEMA,
-        maxTokens: 1200,
-        temperature,
-      });
+    const [retelling, reasoning] = await Promise.all([
+      retell(q, questionText, writeIn, body.variant ?? 0),
+      hasExample ? reason(q) : Promise.resolve({ walkthrough: [], followUps: [] }),
+    ]);
 
-      const parsed = JSON.parse(raw) as { sentences?: unknown };
-      sentences = Array.isArray(parsed.sentences)
-        ? parsed.sentences.filter(isRealSentence).map((s) => s.trim())
-        : [];
-
-      if (sentences.join("").length >= MIN_USEFUL_CHARS) break;
-      sentences = [];
-    }
+    let sentences = retelling;
+    let walkthrough = reasoning.walkthrough;
+    let followUps = reasoning.followUps;
 
     if (sentences.length === 0) {
       return Response.json(
@@ -97,11 +187,32 @@ export async function POST(req: Request) {
       return used <= LIMITS.explanationMaxChars;
     });
 
-    if (!language.voice) {
-      sentences = await Promise.all(sentences.map((s) => translate(s, lang)));
+    // The walkthrough is the part most likely to slip and name a selection
+    // rule, so Prism reads it before anyone sees it. A walkthrough that leaks
+    // is dropped — the retelling still goes out, and the student still gets the
+    // chance to work the rule out themselves.
+    if (walkthrough.length > 0) {
+      try {
+        if ((await leaksSelectionRule(walkthrough.join(" "))) >= 0.5) walkthrough = [];
+      } catch {
+        // Prism down. Keep the walkthrough: the prompt is the first line of
+        // defence and the backstop is not available to second it.
+      }
     }
 
-    return Response.json({ sentences });
+    // The retelling was written in the student's language unless the language
+    // has no voice. The walkthrough is always written in English, so it is
+    // always carried over — translate() returns its input unchanged for en-IN.
+    const [s, w, f] = await Promise.all([
+      language.voice ? sentences : Promise.all(sentences.map((x) => translate(x, lang))),
+      Promise.all(walkthrough.map((x) => translate(x, lang))),
+      Promise.all(followUps.map((x) => translate(x, lang))),
+    ]);
+    sentences = s;
+    walkthrough = w;
+    followUps = f;
+
+    return Response.json({ sentences, walkthrough, followUps });
   } catch (err) {
     const status = err instanceof SarvamError ? err.status : 502;
     return Response.json(

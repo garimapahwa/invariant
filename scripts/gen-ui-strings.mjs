@@ -32,6 +32,13 @@ const estimateOnly = args.includes("--estimate");
 const wantAll = args.includes("--all");
 /** Re-translate only the keys with {placeholders}, merging into existing JSON. */
 const onlyPlaceholders = args.includes("--only-placeholders");
+/**
+ * Translate only keys the file does not have yet, merging into existing JSON.
+ *
+ * This is what to use after adding strings to source.ts: the languages already
+ * done keep their text, and only the new keys are paid for.
+ */
+const onlyNew = args.includes("--only-new");
 const langArg = args.find((a) => a.startsWith("--langs"));
 const explicit = langArg
   ? (langArg.includes("=") ? langArg.split("=")[1] : args[args.indexOf(langArg) + 1])
@@ -64,14 +71,25 @@ function loadKey() {
 const KEY = loadKey();
 
 const allEntries = Object.entries(SOURCE);
-const entries = onlyPlaceholders
+const baseEntries = onlyPlaceholders
   ? allEntries.filter(([, v]) => /\{\w+\}/.test(v))
   : allEntries;
-const charsPerLanguage = entries.reduce((n, [, v]) => n + v.length, 0);
+
+/** The keys this language still needs. Only --only-new narrows per language. */
+function entriesFor(lang) {
+  if (!onlyNew) return baseEntries;
+  const path = join(OUT_DIR, `${lang.code}.json`);
+  if (!existsSync(path)) return baseEntries;
+  const have = JSON.parse(readFileSync(path, "utf8"));
+  return baseEntries.filter(([key]) => !(key in have));
+}
+
+const merging = onlyPlaceholders || onlyNew;
+const charsPerLanguage = baseEntries.reduce((n, [, v]) => n + v.length, 0);
 
 /* ---------------------------- cost ---------------------------- */
 
-console.log(`${entries.length} strings, ${charsPerLanguage} characters per language.`);
+console.log(`${baseEntries.length} strings, ${charsPerLanguage} characters per language at most.`);
 const planned = wantAll || explicit ? targets.length : LANGUAGES.length - 1;
 const totalChars = charsPerLanguage * planned;
 console.log(
@@ -154,10 +172,17 @@ for (const lang of targets) {
   const path = join(OUT_DIR, `${lang.code}.json`);
 
   // In merge mode keep everything already paid for and replace only these keys.
-  const out =
-    onlyPlaceholders && existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  const out = merging && existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  const entries = entriesFor(lang);
   let kept = 0;
   let failed = 0;
+
+  if (entries.length === 0) {
+    console.log("      nothing missing — left as it is");
+    report.push({ code: lang.code, endonym: lang.endonym, kept: 0, failed: 0, lostTerms: [] });
+    continue;
+  }
+  console.log(`      ${entries.length} key${entries.length === 1 ? "" : "s"} to translate`);
 
   // A small pool: fast enough to finish 23 languages in minutes, gentle enough
   // not to trip the per-minute rate limit.

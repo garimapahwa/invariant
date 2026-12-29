@@ -67,6 +67,34 @@ let sentences = [];
       if (chars > 1200) no("explain length", `${chars} chars is over the 1,200 cap`);
       else ok("explain length", `${chars} chars, inside the 1,200 cap`);
     }
+
+    /* the reasoning that comes back with it */
+    const walkthrough = r.json.walkthrough ?? [];
+    if (walkthrough.length === 0) no("explain walkthrough", "no walkthrough came back");
+    else {
+      ok("explain walkthrough", `${walkthrough.length} steps`);
+      for (const step of walkthrough) console.log(`        - ${step}`);
+      // The walkthrough is the likeliest place for the rule to slip out.
+      const leaked = [
+        "sort",
+        "greedy",
+        "earliest end",
+        "shortest first",
+        "finishes first",
+        "pehle lo",
+        "sabse pehle",
+      ].filter((w) => walkthrough.join(" ").toLowerCase().includes(w));
+      if (leaked.length > 0) no("walkthrough holds the line", `leaked: ${leaked.join(", ")}`);
+      else ok("walkthrough holds the line", "no selection rule in it");
+    }
+
+    /* what to ask next */
+    const followUps = r.json.followUps ?? [];
+    if (followUps.length !== 3) no("explain followUps", `expected 3, got ${followUps.length}`);
+    else {
+      ok("explain followUps", `3 questions`);
+      for (const q of followUps) console.log(`        ? ${q}`);
+    }
   }
 }
 
@@ -168,6 +196,13 @@ console.log("\n[8] POST /api/chat  (sarvam-105b-conversations)");
     const reply = r.json.reply ?? "";
     ok("chat", `${reply.length} chars`);
     console.log(`        ${reply.slice(0, 220)}`);
+
+    const followUps = r.json.followUps ?? [];
+    if (followUps.length === 0) no("chat followUps", "none came back");
+    else {
+      ok("chat followUps", `${followUps.length} suggested`);
+      for (const q of followUps) console.log(`        ? ${q}`);
+    }
   }
 }
 

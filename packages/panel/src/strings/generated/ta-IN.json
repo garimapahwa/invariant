@@ -78,5 +78,14 @@
   "ext.demoLink": "நீங்க எங்க question-ல try பண்ணிப் பாருங்க",
   "m.speak": "பேசுங்க",
   "ext.notAffiliated": "LeetCode-ஓட affiliated இல்ல.",
-  "m.question": "Question"
+  "m.question": "Question",
+  "spot.working": "அதில work பண்ணிட்டு இருக்கேன்…",
+  "spot.placeholder": "இந்த question-அ கேளுங்க…",
+  "spot.listening": "கேக்குறது... release பண்ணி அனுப்பறது",
+  "spot.open": "இந்த question-அ கேளுங்க",
+  "spot.mic": "பேசுறதுக்கு hold பண்ணுங்க",
+  "spot.close": "Close பண்ணிடுங்க",
+  "chat.followUps": "அடுத்தது கேளுங்க",
+  "samjho.followUps": "நீங்க அடுத்தது கேக்கலாம்",
+  "samjho.walkthrough": "இத எப்படி யோசிக்கணும்"
 }

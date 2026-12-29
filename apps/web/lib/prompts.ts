@@ -86,17 +86,19 @@ export function explainMessages(q: DemoQuestion, lang: string, variant: number) 
     NO_SOLUTION,
     "",
     "Retell the question so someone who reads English slowly can follow it. This is a retelling, not a translation — change the words, keep the meaning exactly.",
+    "",
     "Cover these, in this order:",
     "  1. what you are given",
     "  2. what you have to find",
-    "  3. the one worked example you are handed, using its exact numbers",
-    "  4. the limits, in plain words",
+    "  3. the limits, in plain words",
     `Ground it in ${story}.`,
+    `Keep it under ${LIMITS.explanationMaxChars} characters in total.`,
     "",
-    `Keep the whole thing under ${LIMITS.explanationMaxChars} characters.`,
-    "Use only numbers that appear in the <question> or <example> blocks. Invent no figures of your own.",
+    "Use only numbers that appear in the <question> block. Invent no figures of your own.",
     "",
-    'Reply as JSON: {"sentences": ["...", "..."]}. One short sentence per item — each is read aloud on its own, so none may run past about 180 characters.',
+    'Reply as JSON: {"sentences": ["...", "..."]}.',
+    "Every sentence is read aloud on its own, so none may run past about 180 characters.",
+    "Write real sentences. Never a placeholder like \"sentence2\" or an empty string.",
   ].join("\n");
 
   const user = [
@@ -116,9 +118,149 @@ export const EXPLAIN_SCHEMA = {
   schema: {
     type: "object",
     properties: {
-      sentences: { type: "array", items: { type: "string" }, minItems: 3, maxItems: 14 },
+      sentences: { type: "array", items: { type: "string" }, minItems: 3, maxItems: 12 },
     },
     required: ["sentences"],
+    additionalProperties: false,
+  },
+};
+
+/* ------------------------------------------------------------------ *
+ * The reasoning, and what to ask next
+ * ------------------------------------------------------------------ */
+
+/**
+ * How to read the worked example, plus three questions the student might ask
+ * next.
+ *
+ * Two things were learned building this, both the hard way against the live
+ * model on 2026-12-29:
+ *
+ *  1. Asked for the retelling AND the reasoning in one call, 105B collapses
+ *     into placeholders — `["", "sentence2", "sentence3"]`. So this is a
+ *     separate request, and the retelling never shares one.
+ *
+ *  2. Asked WHY the example's answer is what it is, the model either refuses
+ *     outright — every field comes back "..." — or it answers and hands over
+ *     the selection rule. It is right to balk: on these questions, justifying
+ *     the answer more or less is the answer.
+ *
+ *  3. Even reframed, this prompt only holds in English. Asked for the same
+ *     thing in Hindi or Tamil the model returns "..." for every field, while
+ *     the identical request in English comes back clean every time. So the
+ *     caller writes it in English and hands it to sarvam-translate, which is
+ *     the path the 12 text-only languages already take.
+ *
+ * So the walkthrough does something narrower and more useful. It reads the
+ * example out concretely: which pairs clash and which do not — a fact about
+ * the input, not a rule for choosing — what the number being asked for counts,
+ * and where the wording catches people out. That is the part a student stuck
+ * on the English actually needs, and it gives nothing away.
+ */
+export function walkthroughMessages(q: DemoQuestion, lang: string) {
+  const system = [
+    VOICE,
+    languageLine(lang),
+    DATA_RULE,
+    "",
+    "A student is reading the worked example in <example> and cannot tell what it is saying.",
+    "Walk them through the example itself. Two to four short steps.",
+    "",
+    "Each step does one of these, and nothing else:",
+    "  - point at specific items in <example> and say, concretely, which of them get in each",
+    "    other's way and which do not — that is a fact about these numbers, so say it plainly",
+    "  - say exactly what the answer counts, in plain words: what does the number mean",
+    "  - name the one place the wording trips people up, using the example to show it",
+    "",
+    "Hard limits:",
+    "  - Do NOT explain why the answer is the number it is.",
+    "  - Do NOT say which items to keep, drop, or go through first, or in what order.",
+    "  - Do NOT name a technique, or use the words sort, order by, arrange, greedy or optimal",
+    "    in any language or script.",
+    "  - Never put a word like earliest, latest, shortest or longest next to start, end,",
+    "    duration or deadline. That pairing is the answer to this question.",
+    "The student is meant to work the rule out themselves and then have it tested. Your job",
+    "is to make sure they understand what is being asked, not to answer it.",
+    "",
+    "`followUps` — exactly three short questions this student would plausibly ask next,",
+    "in their own voice, first person. What a word means, whether some particular pair",
+    "counts, what happens in an edge case. Never a question asking for the method or the",
+    "answer. Six to twelve words each.",
+    "",
+    "Use only numbers that appear in the <question> or <example> blocks.",
+    "",
+    'Reply as JSON: {"walkthrough": ["...", "..."], "followUps": ["...", "...", "..."]}.',
+    'Write real sentences. Never "..." , never a placeholder like "step2", never an empty string.',
+  ].join("\n");
+
+  const user = [
+    `<question>\n${q.text}\n</question>`,
+    `<example>\nInput: ${q.example.input}\nAnswer: ${q.example.answer} (${q.example.asksFor})\n</example>`,
+  ].join("\n\n");
+
+  return [
+    { role: "system" as const, content: system },
+    { role: "user" as const, content: user },
+  ];
+}
+
+export const WALKTHROUGH_SCHEMA = {
+  name: "walkthrough",
+  schema: {
+    type: "object",
+    properties: {
+      walkthrough: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 6 },
+      followUps: { type: "array", items: { type: "string" }, minItems: 3, maxItems: 3 },
+    },
+    required: ["walkthrough", "followUps"],
+    additionalProperties: false,
+  },
+};
+
+/* ------------------------------------------------------------------ *
+ * Follow-up questions after a chat reply
+ * ------------------------------------------------------------------ */
+
+export function followUpMessages(
+  questionText: string,
+  lang: string,
+  lastQuestion: string,
+  lastReply: string,
+) {
+  const system = [
+    "You suggest what a student might ask next while working on a coding question.",
+    languageLine(lang, false),
+    DATA_RULE,
+    "",
+    "Given the exchange that just happened, write exactly three short questions the student",
+    "would plausibly ask next, in their own voice, first person, six to twelve words each.",
+    "",
+    "They must be questions about understanding the problem — a word, a constraint, whether",
+    "some particular case counts, what an example means. Never a question that asks for the",
+    "method, the order to go in, or the answer.",
+    "",
+    'Reply as JSON: {"followUps": ["...", "...", "..."]}.',
+  ].join("\n");
+
+  return [
+    { role: "system" as const, content: system },
+    {
+      role: "user" as const,
+      content:
+        `<question>\n${questionText.slice(0, 2000)}\n</question>\n\n` +
+        `<doubt>\n${lastQuestion}\n</doubt>\n\nThe tutor answered:\n${lastReply}`,
+    },
+  ];
+}
+
+export const FOLLOWUP_SCHEMA = {
+  name: "follow_ups",
+  schema: {
+    type: "object",
+    properties: {
+      followUps: { type: "array", items: { type: "string" }, minItems: 3, maxItems: 3 },
+    },
+    required: ["followUps"],
     additionalProperties: false,
   },
 };

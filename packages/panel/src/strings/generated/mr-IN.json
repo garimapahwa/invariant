@@ -78,5 +78,14 @@
   "error.noQuestion": "मला या page-वर question text सापडत नाहीये. Question select करा आणि button पुन्हा press करा.",
   "ext.demoLink": "आमच्या question-वर try करा",
   "ext.notAffiliated": "LeetCode-शी affiliated नाही.",
-  "m.question": "Question"
+  "m.question": "Question",
+  "spot.placeholder": "हा प्रश्न विचारा…",
+  "spot.close": "Close करा",
+  "spot.mic": "बोलायला hold करा",
+  "spot.listening": "ऐकणे… release करणे send करणे",
+  "spot.open": "हा प्रश्न विचारा",
+  "spot.working": "त्यावर काम करत आहे…",
+  "samjho.walkthrough": "याबद्दल कसे विचार करायचे",
+  "samjho.followUps": "तुम्ही next विचारू शकता",
+  "chat.followUps": "पुढे विचारा"
 }

@@ -184,6 +184,52 @@ export default function Home() {
       <section>
         <div className="wrap">
           <div className="sec-head">
+            <h2>Where it works</h2>
+            <p>Two places, the same panel in both.</p>
+          </div>
+
+          <div className="feats">
+            <div className="feat">
+              <h3>Here, on our own questions</h3>
+              <p>
+                Three questions we wrote ourselves, with the whole round working end to end — the
+                retelling, the doubts, your idea, and the smallest case that breaks it. Nothing to
+                install.
+              </p>
+              <p style={{ marginTop: 11 }}>
+                <Link className="btn btn-primary" href="/demo">
+                  Try it now
+                </Link>
+              </p>
+            </div>
+
+            <div className="feat">
+              <h3>On LeetCode, as a Chrome extension</h3>
+              <p>
+                On a problem page, press <b>⌘K</b> — <b>Ctrl K</b> on Windows and Linux. A bar drops
+                into the middle of the page like Spotlight. Type a doubt or hold the mic and say it
+                in your language. <b>Esc</b> closes it.
+              </p>
+              <p style={{ marginTop: 9 }}>
+                It adds one element inside a shadow root and changes nothing on the page. Problem
+                pages only — never contests. Testing your own idea works on question 435, which runs
+                on the same engine as our ground bookings question.
+              </p>
+              <p style={{ marginTop: 11 }}>
+                <Link className="btn" href="/setup">
+                  How to add it
+                </Link>
+              </p>
+            </div>
+          </div>
+
+          <p className="fine">{PRODUCT.disclaimer} The questions on the demo are our own.</p>
+        </div>
+      </section>
+
+      <section>
+        <div className="wrap">
+          <div className="sec-head">
             <h2>Languages</h2>
             <p>
               {voice.length} you can speak and hear. {textOnly.length} more where you speak and the

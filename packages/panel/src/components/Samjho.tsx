@@ -4,17 +4,34 @@
  * The explanation as text, with the sentence being spoken highlighted, and the
  * transport controls underneath. "Explain it differently" asks for a new
  * everyday story rather than a reworded version of the same one.
+ *
+ * Under that, two things that come back from the same call: the reasoning
+ * behind the worked example, numbered, which is read rather than spoken; and
+ * three questions the student might ask next, which drop straight into the
+ * doubts tab when tapped.
  */
 
 import { getLanguage } from "@invariant/config";
 import type { T } from "../strings/index";
 import type { Voice } from "../useVoice";
 
-export function Samjho({ voice, lang, t }: { voice: Voice; lang: string; t: T }) {
+export function Samjho({
+  voice,
+  lang,
+  onAsk,
+  t,
+}: {
+  voice: Voice;
+  lang: string;
+  /** Tapping a follow-up asks it in the doubts tab. */
+  onAsk?: (question: string) => void;
+  t: T;
+}) {
   const language = getLanguage(lang);
   const speaking = voice.state === "speaking";
   const paused = voice.state === "paused";
   const hasText = voice.sentences.length > 0;
+  const dir = language?.dir ?? "ltr";
 
   return (
     <div>
@@ -23,7 +40,7 @@ export function Samjho({ voice, lang, t }: { voice: Voice; lang: string; t: T })
       {voice.state === "loading" && !hasText && <p className="inv-lead">{t("socho.thinking")}</p>}
 
       {hasText && (
-        <div className="inv-sentences" lang={lang} dir={language?.dir ?? "ltr"}>
+        <div className="inv-sentences" lang={lang} dir={dir}>
           {voice.sentences.map((s, i) => (
             <p
               key={i}
@@ -93,6 +110,30 @@ export function Samjho({ voice, lang, t }: { voice: Voice; lang: string; t: T })
             {t("voice.again")}
           </button>
         </div>
+      )}
+
+      {voice.walkthrough.length > 0 && (
+        <section style={{ marginTop: 20 }}>
+          <h3 className="inv-sub">{t("samjho.walkthrough")}</h3>
+          <ol className="inv-walk" lang={lang} dir={dir}>
+            {voice.walkthrough.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {voice.followUps.length > 0 && onAsk && (
+        <section style={{ marginTop: 18 }}>
+          <h3 className="inv-sub">{t("samjho.followUps")}</h3>
+          <div className="inv-chips" lang={lang} dir={dir}>
+            {voice.followUps.map((q, i) => (
+              <button key={i} type="button" className="inv-chip" onClick={() => onAsk(q)}>
+                {q}
+              </button>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

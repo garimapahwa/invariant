@@ -78,5 +78,14 @@
   "error.rateLimit": "બહુ જ fast, બહુ બધા questions પૂછો છો. એક minute આપો ને.",
   "m.question": "Question",
   "m.result": "Result",
-  "m.speak": "બોલો"
+  "m.speak": "બોલો",
+  "spot.close": "Close કરો",
+  "spot.mic": "બોલો ને",
+  "spot.working": "એના પર કામ કરી રહી છું…",
+  "spot.open": "આ question પૂછો",
+  "spot.placeholder": "આ question પૂછો…",
+  "spot.listening": "સાંભળી રહ્યા છો… release કરવા માટે",
+  "samjho.followUps": "તમે next પૂછી શકો છો",
+  "chat.followUps": "Next પૂછો",
+  "samjho.walkthrough": "આના વિશે કેવી રીતે think કરવું"
 }

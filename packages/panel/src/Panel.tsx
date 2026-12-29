@@ -37,11 +37,15 @@ export function Panel({
   demoUrl,
   showNotAffiliated,
   prefill,
+  chatPrefill,
   theme = "light",
 }: PanelProps & { voice: Voice; theme?: "dark" | "light" }) {
   const t = makeT(lang);
   const [tab, setTab] = useState<TabId>("samjho");
   const [confirmed, setConfirmed] = useState<{ rule: Rule; readback: string } | null>(null);
+  // A follow-up tapped in Samjho, or typed into the palette bar. Either way it
+  // is a doubt, so it goes to the doubts tab and is asked there.
+  const [doubt, setDoubt] = useState<{ text: string; nonce: number } | undefined>();
 
   const canTest = question.engineId !== null;
   const language = getLanguage(lang);
@@ -50,6 +54,18 @@ export function Panel({
   useEffect(() => {
     if (prefill && canTest) setTab("socho");
   }, [prefill, canTest]);
+
+  // Anything typed into the palette bar is a doubt.
+  useEffect(() => {
+    if (!chatPrefill) return;
+    setDoubt(chatPrefill);
+    setTab("chat");
+  }, [chatPrefill]);
+
+  const ask = (question: string) => {
+    setDoubt({ text: question, nonce: Date.now() });
+    setTab("chat");
+  };
 
   const onConfirmed = (rule: Rule, readback: string) => {
     setConfirmed({ rule, readback });
@@ -98,7 +114,7 @@ export function Panel({
       <div className="inv-body" role="tabpanel">
         {voice.error && tab === "samjho" && <div className="inv-error">{t("error.sarvam")}</div>}
 
-        {tab === "samjho" && <Samjho voice={voice} lang={lang} t={t} />}
+        {tab === "samjho" && <Samjho voice={voice} lang={lang} onAsk={ask} t={t} />}
 
         {tab === "check" &&
           (canTest ? (
@@ -145,7 +161,13 @@ export function Panel({
           ))}
 
         {tab === "chat" && (
-          <Chat transport={transport} questionText={question.text} lang={lang} t={t} />
+          <Chat
+            transport={transport}
+            questionText={question.text}
+            lang={lang}
+            prefill={doubt}
+            t={t}
+          />
         )}
       </div>
 

@@ -78,5 +78,14 @@
   "m.speak": "സംസാരിക്കൂ",
   "ext.demoLink": "ഞങ്ങളുടെ question-ൽ try ചെയ്തു നോക്കിക്കേ",
   "ext.notAffiliated": "LeetCode-മായി affiliated അല്ല.",
-  "error.sarvam": "Sarvam did not answer just now. Typing and testing still work."
+  "error.sarvam": "Sarvam did not answer just now. Typing and testing still work.",
+  "spot.placeholder": "ഈ question ചോദിക്കൂ…",
+  "spot.working": "അതിൽ work ചെയ്യുന്നുണ്ട്…",
+  "spot.open": "ഈ question ചോദിക്കൂ",
+  "spot.close": "Close",
+  "spot.listening": "Listening… release to send ചെയ്യാൻ",
+  "spot.mic": "സംസാരിക്കാൻ hold ചെയ്യൂ",
+  "chat.followUps": "അടുത്തത് ചോദിക്കൂ",
+  "samjho.walkthrough": "ഇതിനെക്കുറിച്ച് എങ്ങനെ think ചെയ്യണം",
+  "samjho.followUps": "താങ്കൾക്ക് next ചോദിക്കാവുന്നതാണ്"
 }

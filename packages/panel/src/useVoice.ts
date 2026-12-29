@@ -20,6 +20,13 @@ export type VoiceState = "idle" | "loading" | "speaking" | "paused" | "error";
 export interface Voice {
   state: VoiceState;
   sentences: string[];
+  /**
+   * The reasoning behind the worked example, in the student's language. Shown,
+   * never spoken: it is there to be read slowly and gone back over.
+   */
+  walkthrough: string[];
+  /** Questions the student could ask next, in their language. */
+  followUps: string[];
   /** Which sentence is being spoken, -1 when none. */
   current: number;
   pace: number;
@@ -46,6 +53,8 @@ export function useVoice(
 ): Voice {
   const [state, setState] = useState<VoiceState>("idle");
   const [sentences, setSentences] = useState<string[]>([]);
+  const [walkthrough, setWalkthrough] = useState<string[]>([]);
+  const [followUps, setFollowUps] = useState<string[]>([]);
   const [current, setCurrent] = useState(-1);
   const [pace, setPace] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -104,6 +113,8 @@ export function useVoice(
   useEffect(() => {
     stop();
     setSentences([]);
+    setWalkthrough([]);
+    setFollowUps([]);
     cacheRef.current.clear();
   }, [lang, questionText, stop]);
 
@@ -217,6 +228,8 @@ export function useVoice(
           if (run !== runRef.current) return;
           list = res.sentences.filter((s) => s.trim().length > 0);
           setSentences(list);
+          setWalkthrough(res.walkthrough ?? []);
+          setFollowUps(res.followUps ?? []);
           cacheRef.current.clear();
         } catch (err) {
           if (run !== runRef.current) return;
@@ -274,5 +287,20 @@ export function useVoice(
   const slower = useCallback(() => nudge(-STEP), [nudge]);
   const faster = useCallback(() => nudge(STEP), [nudge]);
 
-  return { state, sentences, current, pace, error, start, pause, resume, replay, stop, slower, faster };
+  return {
+    state,
+    sentences,
+    walkthrough,
+    followUps,
+    current,
+    pace,
+    error,
+    start,
+    pause,
+    resume,
+    replay,
+    stop,
+    slower,
+    faster,
+  };
 }

@@ -80,10 +80,16 @@ export default function Setup() {
           <div className="step">
             <div className="step-n">4</div>
             <div>
-              <h3>Open a question and listen</h3>
+              <h3>Open a question and press ⌘K</h3>
               <p>
-                Go to any problem page and the voice button appears in the top-right corner. Pick
-                your language and press it.
+                Go to any problem page and press <b>⌘K</b> — <b>Ctrl K</b> on Windows and Linux. A
+                bar drops into the middle of the page, the way Spotlight does. Type a doubt, or hold
+                the mic and say it out loud in your own language. <b>Esc</b> closes it again.
+              </p>
+              <p style={{ marginTop: 9 }}>
+                There is a small <b>Invariant</b> pill in the bottom-right corner too, if you would
+                rather click. The shortcut is ignored while you are typing in the site&apos;s own
+                editor, so it never eats a keypress meant for the page.
               </p>
               <p style={{ marginTop: 9 }}>
                 Testing your own idea works on{" "}
@@ -92,7 +98,7 @@ export default function Setup() {
                 chatbot still work, and it tells you plainly that it cannot test ideas there yet.
               </p>
               <div className="step-mock">
-                leetcode.com/problems/{EXTENSION.testableSlug}
+                leetcode.com/problems/{EXTENSION.testableSlug} &nbsp;·&nbsp; <b>⌘K</b>
               </div>
             </div>
           </div>

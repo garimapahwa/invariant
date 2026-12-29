@@ -53,7 +53,6 @@ export const PANEL_CSS = `
   --paper:   #161b22;
   --cream:   #0d1117;
   --raised:  #1c2530;
-  --line:    #2b3embedded;
   --line:    #2b3744;
   --line-soft: #222c37;
   --text:    #e6edf3;
@@ -190,6 +189,10 @@ export const PANEL_CSS = `
  * ---------------------------------------------------------------- */
 
 .inv-lead { color: var(--text-dim); font-size: 13.5px; margin: 0 0 12px; }
+.inv-sub {
+  margin: 0 0 4px; font-size: 11px; font-weight: 600;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--text-dim);
+}
 
 .inv-btn {
   font: inherit; font-size: 14px; cursor: pointer; border-radius: 8px;
@@ -360,6 +363,106 @@ export const PANEL_CSS = `
     transition-duration: .001ms !important;
   }
   .inv-block { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------- *
+ * the palette — opens over the page like Spotlight
+ * ---------------------------------------------------------------- */
+
+.inv-spot-backdrop {
+  position: fixed; inset: 0; z-index: 2147483000;
+  background: rgba(10, 13, 16, .42);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: 11vh 16px 16px;
+}
+
+.inv-spot {
+  width: min(660px, 100%); max-height: 76vh;
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 16px; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 28px 80px rgba(0,0,0,.34), 0 2px 8px rgba(0,0,0,.12);
+  animation: inv-drop .17s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes inv-drop {
+  from { opacity: 0; transform: translateY(-10px) scale(.985) }
+  to   { opacity: 1; transform: none }
+}
+
+.inv-spot-ask {
+  display: flex; align-items: center; gap: 11px;
+  padding: 15px 17px; border-bottom: 1px solid var(--line-soft);
+}
+.inv-spot-ask input {
+  flex: 1; min-width: 0; font: inherit; font-size: 16.5px;
+  border: 0; outline: none; background: none; color: var(--text);
+}
+.inv-spot-ask input::placeholder { color: var(--text-dim); }
+
+.inv-spot-mic {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--paper); color: var(--text-dim);
+  display: grid; place-items: center; cursor: pointer; padding: 0;
+}
+.inv-spot-mic:hover { border-color: var(--ink); color: var(--text); }
+.inv-spot-mic[data-recording="true"] {
+  background: var(--red); border-color: var(--red); color: #fff;
+}
+
+.inv-spot-hint {
+  flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);
+  border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px;
+}
+
+.inv-spot-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.inv-spot-body .inv-panel { border: 0; border-radius: 0; height: 100%; }
+.inv-spot-body .inv-head { display: none; }
+
+/* the floating trigger, bottom right, out of the page's way */
+.inv-ext-launcher {
+  position: fixed; bottom: 20px; right: 20px; z-index: 2147482999;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--ink); color: var(--paper);
+  border: 0; border-radius: 999px; padding: 10px 16px;
+  font-family: var(--sans); font-size: 13.5px; font-weight: 500; cursor: pointer;
+  box-shadow: 0 6px 22px rgba(0,0,0,.26);
+}
+.inv-ext-launcher:hover { opacity: .9; }
+.inv-ext-launcher kbd {
+  font-family: var(--mono); font-size: 10.5px; opacity: .72;
+  border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 1px 5px;
+}
+
+/* ---------------------------------------------------------------- *
+ * follow-up chips, and the numbered walkthrough
+ * ---------------------------------------------------------------- */
+
+.inv-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px;
+}
+.inv-chip {
+  font: inherit; font-size: 12.5px; line-height: 1.4; text-align: start;
+  cursor: pointer; color: var(--text);
+  background: var(--cream); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 12px;
+}
+.inv-chip:hover { border-color: var(--marigold); color: var(--marigold); }
+
+.inv-walk { margin: 11px 0 0; padding: 0; list-style: none; counter-reset: inv-walk; }
+.inv-walk li {
+  counter-increment: inv-walk;
+  position: relative; padding-inline-start: 28px; margin-bottom: 9px;
+  font-size: 14px; line-height: 1.6;
+}
+.inv-walk li::before {
+  content: counter(inv-walk);
+  position: absolute; inset-inline-start: 0; top: 2px;
+  width: 19px; height: 19px; border-radius: 50%;
+  background: var(--marigold-soft); border: 1px solid var(--marigold-line);
+  color: var(--marigold);
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  display: grid; place-items: center;
 }
 
 .inv-sr {

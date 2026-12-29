@@ -1,17 +1,25 @@
 /**
  * The content script.
  *
+ * It opens like Spotlight: ⌘K (Ctrl+K on Windows and Linux) drops a bar into
+ * the middle of the page. Type a doubt, or hold the mic and say it out loud.
+ * Escape closes it again. There is also a small pill bottom-right for anyone
+ * who would rather click than remember a shortcut.
+ *
  * Rules it keeps, strictly:
  *   - Problem pages only. Contest pages are excluded in the manifest and
  *     checked again here, because a manifest pattern is not a guarantee.
  *   - Everything lives in a shadow root. Nothing on the host page is read for
  *     styling, moved, hidden, clicked or submitted. We add one element to
  *     <body> and otherwise leave the page exactly as we found it.
- *   - The question text leaves the browser only after a click, and only to our
+ *   - The page's own keystrokes are left alone. The shortcut is ignored while
+ *     the student is typing in the site's editor or any other field, so we
+ *     never eat a keypress meant for the page.
+ *   - The question text leaves the browser only after a press, and only to our
  *     own server, which does not store it.
  *   - The site changes pages without reloading, so we watch the address. On a
- *     change the audio stops and the panel resets, rather than quietly talking
- *     about the previous question.
+ *     change the audio stops and the palette closes, rather than quietly
+ *     talking about the previous question.
  */
 
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
@@ -22,10 +30,12 @@ import {
   Panel,
   VoiceButton,
   makeT,
+  scriptOf,
+  useMic,
   useStoredLang,
   useVoice,
 } from "@invariant/panel";
-import { EXTENSION, PRODUCT } from "@invariant/config";
+import { EXTENSION, PRODUCT, getLanguage } from "@invariant/config";
 import { createExtensionTransport } from "./transport";
 
 const HOST_ID = "invariant-root";
@@ -72,6 +82,20 @@ function engineIdFor(slug: string): string | null {
   return slug === EXTENSION.testableSlug ? "bookings" : null;
 }
 
+/**
+ * Is the student typing into something of the site's own?
+ *
+ * If so the shortcut is not ours to take. The editor on a problem page is a
+ * contenteditable, so `isContentEditable` matters as much as the tag name.
+ */
+function typingOnPage(): boolean {
+  const el = document.activeElement;
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable) return true;
+  const tag = el.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+}
+
 /* ------------------------------------------------------------------ *
  * the app
  * ------------------------------------------------------------------ */
@@ -83,12 +107,16 @@ function App() {
   const [slug, setSlug] = useState(slugOf());
   const [question, setQuestion] = useState<{ text: string; from: string } | null>(null);
   const [missing, setMissing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [asked, setAsked] = useState<{ text: string; nonce: number } | undefined>();
 
   const transport = useRef(createExtensionTransport()).current;
   const t = makeT(lang);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const dir = getLanguage(lang)?.dir ?? "ltr";
 
   // The question text is only read when the student asks for something, never
-  // on page load, and it is held in memory only for as long as the panel is open.
+  // on page load, and it is held in memory only for as long as the palette is open.
   const ensureQuestion = useCallback((): string | null => {
     const found = readQuestion();
     if (!found) {
@@ -102,6 +130,54 @@ function App() {
 
   const voice = useVoice(transport, question?.text ?? "", lang);
 
+  /** Send whatever is in the bar to the doubts tab. */
+  const ask = useCallback(
+    (text: string) => {
+      const message = text.trim();
+      if (!message) return;
+      if (!ensureQuestion()) return;
+      setDraft("");
+      setAsked({ text: message, nonce: Date.now() });
+    },
+    [ensureQuestion],
+  );
+
+  // A spoken doubt goes the same way a typed one does: into the bar first, so
+  // the student can see what was heard and fix it before it is sent.
+  const mic = useMic(transport, lang, (text) => {
+    setDraft(text);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  });
+
+  const show = useCallback(() => {
+    setOpen(true);
+    ensureQuestion();
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }, [ensureQuestion]);
+
+  /* ---- ⌘K to open, Escape to close ---- */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && open) {
+        e.preventDefault();
+        setOpen(false);
+        voice.stop();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        // Only steal the shortcut when the student is not typing on the page.
+        if (!open && typingOnPage()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (open) setOpen(false);
+        else show();
+      }
+    };
+    // Capture, so the site's own handler does not get there first.
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, show, voice]);
+
   /* ---- the site navigates without reloading ---- */
   useEffect(() => {
     let last = location.href;
@@ -112,6 +188,8 @@ function App() {
       setQuestion(null);
       setMissing(false);
       setOpen(false);
+      setDraft("");
+      setAsked(undefined);
       setSlug(slugOf());
     };
 
@@ -128,78 +206,120 @@ function App() {
 
   const onSpeak = () => {
     const text = ensureQuestion();
-    if (!text) {
-      setOpen(true);
-      return;
-    }
     setOpen(true);
-    void voice.start();
+    if (text) void voice.start();
   };
+
+  const micLabel =
+    mic.state === "recording"
+      ? t("spot.listening")
+      : mic.state === "working"
+        ? t("spot.working")
+        : t("spot.mic");
 
   return (
     <>
-      <div className="inv inv-ext-button">
-        <VoiceButton
-          lang={lang}
-          speaking={voice.state === "speaking" || voice.state === "loading"}
-          busy={voice.state === "loading"}
-          onSpeak={onSpeak}
-          onPickLanguage={() => setPicking(true)}
-          t={t}
-        />
-        <button
-          type="button"
-          className="inv-ext-toggle"
-          aria-label={open ? t("lang.close") : PRODUCT.name}
-          onClick={() => {
-            if (!open) ensureQuestion();
-            setOpen((o) => !o);
-          }}
-        >
-          {open ? "✕" : "▤"}
+      {!open && (
+        <button type="button" className="inv inv-ext-launcher" onClick={show}>
+          {PRODUCT.name}
+          <kbd>{navigator.platform.includes("Mac") ? "⌘K" : "Ctrl K"}</kbd>
         </button>
-      </div>
+      )}
 
       {open && (
-        <div className="inv-ext-panel">
-          {missing ? (
-            <div className="inv inv-panel">
-              <header className="inv-head">
-                <div className="inv-brand">
-                  <b>{PRODUCT.name}</b>
-                </div>
-              </header>
-              <div className="inv-body">
-                <div className="inv-card">
-                  <p style={{ margin: 0 }}>{t("error.noQuestion")}</p>
-                  <div className="inv-btn-row" style={{ marginTop: 11 }}>
-                    <button
-                      type="button"
-                      className="inv-btn inv-btn-primary"
-                      onClick={() => ensureQuestion()}
-                    >
-                      {t("check.retry")}
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <footer className="inv-foot">{t("ext.notAffiliated")}</footer>
-            </div>
-          ) : (
-            <Panel
-              question={{
-                engineId,
-                text: question?.text ?? "",
-                title: slug,
+        <div
+          className="inv inv-spot-backdrop"
+          data-script={scriptOf(lang)}
+          onPointerDown={(e) => {
+            // Only a press on the backdrop itself closes it.
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
+        >
+          <div className="inv-spot" role="dialog" aria-label={PRODUCT.name}>
+            <form
+              className="inv-spot-ask"
+              onSubmit={(e) => {
+                e.preventDefault();
+                ask(draft);
               }}
-              transport={transport}
-              lang={lang}
-              onLangChange={setLang}
-              voice={voice}
-              demoUrl={DEMO_URL}
-              showNotAffiliated
-            />
-          )}
+            >
+              <input
+                ref={inputRef}
+                value={draft}
+                lang={lang}
+                dir={dir}
+                placeholder={t("spot.placeholder")}
+                aria-label={t("spot.placeholder")}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <button
+                type="button"
+                className="inv-spot-mic"
+                data-recording={mic.state === "recording" ? "true" : "false"}
+                aria-label={micLabel}
+                title={micLabel}
+                disabled={mic.state === "working"}
+                onPointerDown={() => void mic.start()}
+                onPointerUp={() => mic.stop()}
+                onPointerLeave={() => mic.state === "recording" && mic.stop()}
+              >
+                ●
+              </button>
+              <span className="inv-spot-hint">esc</span>
+            </form>
+
+            {mic.error && <div className="inv-error">{t(mic.error)}</div>}
+
+            <div className="inv-spot-body">
+              {missing ? (
+                <div className="inv inv-panel">
+                  <div className="inv-body">
+                    <div className="inv-card">
+                      <p style={{ margin: 0 }}>{t("error.noQuestion")}</p>
+                      <div className="inv-btn-row" style={{ marginTop: 11 }}>
+                        <button
+                          type="button"
+                          className="inv-btn inv-btn-primary"
+                          onClick={() => ensureQuestion()}
+                        >
+                          {t("check.retry")}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <footer className="inv-foot">{t("ext.notAffiliated")}</footer>
+                </div>
+              ) : (
+                <>
+                  <div className="inv-spot-voice">
+                    <VoiceButton
+                      lang={lang}
+                      speaking={voice.state === "speaking" || voice.state === "loading"}
+                      busy={voice.state === "loading"}
+                      onSpeak={onSpeak}
+                      onPick={(code) => setLang(code)}
+                      onPickLanguage={() => setPicking(true)}
+                      t={t}
+                    />
+                  </div>
+                  <Panel
+                    question={{
+                      engineId,
+                      text: question?.text ?? "",
+                      title: slug,
+                    }}
+                    transport={transport}
+                    lang={lang}
+                    onLangChange={setLang}
+                    voice={voice}
+                    demoUrl={DEMO_URL}
+                    chatPrefill={asked}
+                    showNotAffiliated
+                  />
+                </>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -227,47 +347,17 @@ function App() {
 const EXTENSION_CSS = `
 :host { all: initial; }
 
-.inv-ext-button {
-  position: fixed;
-  top: 12px;
-  right: 16px;
-  z-index: 2147483000;
+/* The voice button sits just above the tabs inside the palette. */
+.inv-spot-voice {
+  flex: none;
+  padding: 12px 16px 0;
   display: flex;
-  gap: 6px;
-  align-items: stretch;
+  justify-content: flex-end;
 }
-
-.inv-ext-toggle {
-  font: inherit;
-  cursor: pointer;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  border-radius: 999px;
-  width: 36px;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.18);
-}
-.inv-ext-toggle:hover { border-color: var(--marigold); color: var(--marigold); }
-
-.inv-ext-panel {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(430px, 100vw);
-  z-index: 2147482999;
-  box-shadow: -8px 0 30px rgba(0,0,0,0.35);
-  animation: inv-slide .22s ease;
-}
-@keyframes inv-slide { from { transform: translateX(100%) } to { transform: none } }
 
 @media (prefers-reduced-motion: reduce) {
-  .inv-ext-panel { animation: none; }
+  .inv-spot { animation: none; }
 }
-
-/* Leave room so the panel does not sit on top of the page's own content. */
 `;
 
 let root: Root | null = null;
