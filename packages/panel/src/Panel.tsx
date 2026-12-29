@@ -62,6 +62,12 @@ export function Panel({
     setTab("chat");
   }, [chatPrefill]);
 
+  // The voice button sits outside the panel, so it can be pressed from any tab.
+  // Go to the words it is reading, and to the error if there is one.
+  useEffect(() => {
+    if (voice.state === "loading") setTab("samjho");
+  }, [voice.state]);
+
   const ask = (question: string) => {
     setDoubt({ text: question, nonce: Date.now() });
     setTab("chat");
@@ -112,7 +118,7 @@ export function Panel({
       </nav>
 
       <div className="inv-body" role="tabpanel">
-        {voice.error && tab === "samjho" && <div className="inv-error">{t("error.sarvam")}</div>}
+        {voice.error && tab === "samjho" && <div className="inv-error">{t(voice.error === "rate_limit" ? "error.rateLimit" : "error.sarvam")}</div>}
 
         {tab === "samjho" && <Samjho voice={voice} lang={lang} onAsk={ask} t={t} />}
 
@@ -160,15 +166,18 @@ export function Panel({
             <CannotTest demoUrl={demoUrl} t={t} />
           ))}
 
-        {tab === "chat" && (
+        {/* Kept open behind the other tabs, so looking away does not lose the
+            conversation or ask the last question again. */}
+        <div hidden={tab !== "chat"}>
           <Chat
+            key={question.text}
             transport={transport}
             questionText={question.text}
             lang={lang}
             prefill={doubt}
             t={t}
           />
-        )}
+        </div>
       </div>
 
       {showNotAffiliated && <footer className="inv-foot">{t("ext.notAffiliated")}</footer>}

@@ -14,7 +14,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getLanguage } from "@invariant/config";
-import type { Transport } from "./types";
+import { TransportError, type Transport } from "./types";
+
+/** Too many requests is not the same as Sarvam being down, so say which. */
+function reasonFor(err: unknown, otherwise: string): string {
+  if (err instanceof TransportError && err.code === "rate_limit") return "rate_limit";
+  return err instanceof Error ? err.message : otherwise;
+}
 
 export type VoiceState = "idle" | "loading" | "speaking" | "paused" | "error";
 
@@ -148,7 +154,7 @@ export function useVoice(
       if (ctx.state === "suspended") await ctx.resume();
 
       // Warm the first one, then keep one in flight ahead of the voice.
-      let nextPromise: Promise<string> | null = list[from]
+      let nextPromise: Promise<string | null> | null = list[from]
         ? fetchAudio(list[from] as string)
         : null;
 
@@ -157,10 +163,12 @@ export function useVoice(
 
         let b64: string;
         try {
-          b64 = await (nextPromise ?? fetchAudio(list[i] as string));
+          // A failed prefetch gets one more try here, rather than silently
+          // skipping a sentence the student needed to hear.
+          b64 = (await nextPromise) ?? (await fetchAudio(list[i] as string));
         } catch (err) {
           if (run !== runRef.current) return;
-          const msg = err instanceof Error ? err.message : "could not reach the voice";
+          const msg = reasonFor(err, "could not reach the voice");
           setError(msg);
           setState("error");
           onError?.(msg);
@@ -169,7 +177,7 @@ export function useVoice(
         if (run !== runRef.current) return;
 
         const ahead = list[i + 1];
-        nextPromise = ahead ? fetchAudio(ahead).catch(() => "") : null;
+        nextPromise = ahead ? fetchAudio(ahead).catch(() => null) : null;
 
         let buffer: AudioBuffer;
         try {
@@ -234,7 +242,7 @@ export function useVoice(
           cacheRef.current.clear();
         } catch (err) {
           if (run !== runRef.current) return;
-          const msg = err instanceof Error ? err.message : "could not reach the explainer";
+          const msg = reasonFor(err, "could not reach the explainer");
           setError(msg);
           setState("error");
           onError?.(msg);

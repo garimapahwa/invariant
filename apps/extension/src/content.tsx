@@ -155,6 +155,43 @@ function App() {
     requestAnimationFrame(() => inputRef.current?.focus());
   }, [ensureQuestion]);
 
+  /*
+   * However it was closed, closed means quiet: no voice carrying on with nothing
+   * on screen to stop it, no open microphone, and no old doubt left behind to be
+   * asked a second time when the palette next opens.
+   */
+  const stopVoice = voice.stop;
+  const stopMic = mic.cancel;
+  useEffect(() => {
+    if (open) return;
+    stopVoice();
+    stopMic();
+    setAsked(undefined);
+  }, [open, stopVoice, stopMic]);
+
+  /*
+   * The pill, by position.
+   *
+   * Other extensions and the page itself can lay something invisible over the
+   * corner, or swallow the click before React sees it. So a press anywhere
+   * inside the pill's own box opens the palette, whatever is on top of it.
+   */
+  const pillRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (open) return;
+    const onDown = (e: PointerEvent) => {
+      const box = pillRef.current?.getBoundingClientRect();
+      if (!box || e.button !== 0) return;
+      const { clientX: x, clientY: y } = e;
+      if (x < box.left || x > box.right || y < box.top || y > box.bottom) return;
+      e.preventDefault();
+      e.stopPropagation();
+      show();
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    return () => window.removeEventListener("pointerdown", onDown, true);
+  }, [open, show]);
+
   /* ---- ⌘K to open, Escape to close ---- */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -220,7 +257,7 @@ function App() {
   return (
     <>
       {!open && (
-        <button type="button" className="inv inv-ext-launcher" onClick={show}>
+        <button ref={pillRef} type="button" className="inv inv-ext-launcher" onClick={show}>
           {PRODUCT.name}
           <kbd>{navigator.platform.includes("Mac") ? "⌘K" : "Ctrl K"}</kbd>
         </button>
@@ -261,9 +298,13 @@ function App() {
                 disabled={mic.state === "working"}
                 onPointerDown={() => void mic.start()}
                 onPointerUp={() => mic.stop()}
-                onPointerLeave={() => mic.state === "recording" && mic.stop()}
+                onPointerLeave={() => mic.stop()}
+                onPointerCancel={() => mic.stop()}
               >
-                ●
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
               </button>
               <span className="inv-spot-hint">esc</span>
             </form>
@@ -371,6 +412,12 @@ function mount() {
   // The host element itself carries no layout, so the page cannot shift.
   host.style.all = "initial";
   document.body.appendChild(host);
+
+  // Seen from the page, a key pressed in our box comes from a plain <div>, so
+  // the site's own shortcuts would fire while the student types a doubt.
+  for (const type of ["keydown", "keyup", "keypress"]) {
+    host.addEventListener(type, (e) => e.stopPropagation());
+  }
 
   const shadow = host.attachShadow({ mode: "open" });
 

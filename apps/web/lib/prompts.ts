@@ -55,7 +55,7 @@ function languageLine(lang: string, enumerateTerms = true): string {
   const l = getLanguage(lang);
   if (!l) return "Write in English.";
   if (l.code === "en-IN") return "Write in simple Indian English.";
-  const base = `Write in ${l.english} (${l.endonym}), the way a friend actually speaks it — not textbook language.`;
+  const base = `Write in ${l.english} (${l.endonym}), the way a friend actually speaks it — not textbook language. Write every ${l.english} word in the same script as "${l.endonym}", never in English letters.`;
   const terms = enumerateTerms
     ? ` Keep these words in English, written in Latin script: ${SAFE_TERMS.join(", ")}.`
     : " Technical words that appear in the question stay in English, in Latin script.";
@@ -91,6 +91,9 @@ export function explainMessages(q: DemoQuestion, lang: string, variant: number) 
     "  1. what you are given",
     "  2. what you have to find",
     "  3. the limits, in plain words",
+    "Say the goal exactly as the question says it. If it asks for the smallest or the largest of",
+    "something, that word is part of the question, so you must keep it. The ban on extreme words",
+    "covers how to pick or order things. It never covers the goal.",
     `Ground it in ${story}.`,
     `Keep it under ${LIMITS.explanationMaxChars} characters in total.`,
     "",
@@ -101,10 +104,14 @@ export function explainMessages(q: DemoQuestion, lang: string, variant: number) 
     "Write real sentences. Never a placeholder like \"sentence2\" or an empty string.",
   ].join("\n");
 
+  // A question read off another site brings no example of ours. Leave the block
+  // out, or the model reads its empty "Answer: 0" as a fact and repeats it.
   const user = [
     `<question>\n${q.text}\n</question>`,
-    `<example>\nInput: ${q.example.input}\nAnswer: ${q.example.answer} (${q.example.asksFor})\n</example>`,
-    `<limits>\n${q.constraints.map((c) => `- ${c}`).join("\n")}\n</limits>`,
+    ...(q.example.input
+      ? [`<example>\nInput: ${q.example.input}\nAnswer: ${q.example.answer} (${q.example.asksFor})\n</example>`]
+      : []),
+    ...(q.constraints.length > 0 ? [`<limits>\n${q.constraints.map((c) => `- ${c}`).join("\n")}\n</limits>`] : []),
   ].join("\n\n");
 
   return [
@@ -283,6 +290,7 @@ export function ruleMessages(transcript: string, keys: string[], lang: string, s
     "Never guess. If they said 'shortest' but there are two things that could be shortest, that is unclear, not a guess.",
     "`key` and `direction` must be null unless kind is sort.",
     "",
+    "Write `question` in the student's language, the same as 'readback'.",
     `Also write 'readback': how the rule reads in plain words, as a short phrase in the student's language. ${languageLine(lang)}`,
     `The thing being made as small or as large as possible is "${scoreLabel}" — you may mention it, but add no numbers.`,
   ].join("\n");
@@ -334,7 +342,9 @@ export function chatMessages(
     "  - Three sentences at most.",
     "  - If they ask outright for the answer, the approach or code, say no warmly and give them one smaller thing to think about instead.",
     "  - If they ask something off-topic, bring them back to the question.",
+    "  - Doubts are often spoken, so a word may be misheard: 'are' or 'arrey' usually means 'array'.",
     "  - Use no numbers that are not in the <question> block.",
+    `  - Reply only in ${getLanguage(lang)?.english ?? "English"}, whatever language the earlier messages or the doubt are in.`,
   ].join("\n");
 
   return [

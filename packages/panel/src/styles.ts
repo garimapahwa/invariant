@@ -87,6 +87,9 @@ export const PANEL_CSS = `
 
 .inv[dir="rtl"] { direction: rtl; }
 
+/* The site gives every <section> its own page-sized padding. Not in here. */
+.inv section { padding: 0; border: 0; }
+
 /* ---------------------------------------------------------------- *
  * language pills + the explain button
  * ---------------------------------------------------------------- */
@@ -158,30 +161,35 @@ export const PANEL_CSS = `
 }
 
 .inv-head {
-  display: flex; align-items: center; justify-content: space-between;
+  flex: none; display: flex; align-items: center; justify-content: space-between;
   gap: 10px; padding: 11px 15px; border-bottom: 1px solid var(--line-soft);
 }
 .inv-brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .inv-brand b { font-size: 14px; letter-spacing: -0.01em; }
-.inv-brand span { color: var(--text-dim); font-size: 11.5px;
+.inv-brand span { color: var(--text-dim); font-size: 11.5px; unicode-bidi: isolate; direction: ltr;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.inv-tabs { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--line-soft);
-  overflow-x: auto; }
+/* All five tabs stay in view in every language: long names wrap onto a second
+   line instead of pushing the last tab, the chatbot, off the edge. */
+.inv-tabs { flex: none; display: flex; padding: 0 8px; border-bottom: 1px solid var(--line-soft);
+  overflow-x: auto; scrollbar-width: none; }
+.inv-tabs::-webkit-scrollbar { display: none; }
 .inv-tab {
   font: inherit; background: none; border: 0; cursor: pointer; color: var(--text-dim);
-  padding: 10px 11px; border-bottom: 2px solid transparent; white-space: nowrap;
-  display: flex; flex-direction: column; gap: 0; align-items: flex-start;
+  padding: 10px 7px; border-bottom: 2px solid transparent;
+  flex: 1 1 auto; min-width: min-content; text-align: start;
+  display: flex; flex-direction: column; gap: 1px; align-items: flex-start;
 }
-.inv-tab b { font-size: 13.5px; font-weight: 600; }
-.inv-tab span { font-size: 10.5px; opacity: .8; }
+.inv-tab b { font-size: 13px; font-weight: 600; line-height: 1.35; }
+.inv-tab span { font-size: 10.5px; opacity: .8; line-height: 1.35; }
+.inv[data-script="Arabic"] .inv-tab b, .inv[data-script="Arabic"] .inv-tab span { line-height: 1.9; }
 .inv-tab:hover:not(:disabled) { color: var(--text); }
 .inv-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--ink); }
 .inv-tab:disabled { opacity: .38; cursor: not-allowed; }
 
 .inv-body { flex: 1; overflow-y: auto; padding: 16px; min-height: 0; }
 
-.inv-foot { padding: 8px 15px; border-top: 1px solid var(--line-soft);
+.inv-foot { flex: none; padding: 8px 15px; border-top: 1px solid var(--line-soft);
   color: var(--text-dim); font-size: 11px; }
 
 /* ---------------------------------------------------------------- *
@@ -257,8 +265,9 @@ export const PANEL_CSS = `
 .inv-verdict p { margin: 4px 0 0; font-size: 14px; }
 .inv-verdict small { display: block; margin-top: 7px; color: var(--text-dim); font-size: 12px; }
 
-.inv-grid { display: grid; gap: 8px; margin-bottom: 15px; }
-.inv-kv { background: var(--cream); border: 1px solid var(--line-soft);
+.inv-grid { display: grid; gap: 8px; margin-bottom: 15px; grid-template-columns: 1fr 1fr; }
+.inv-grid > :first-child { grid-column: 1 / -1; }
+.inv-kv { margin: 0; background: var(--cream); border: 1px solid var(--line-soft);
   border-radius: 8px; padding: 8px 11px; }
 .inv-kv dt { color: var(--text-dim); font-size: 10.5px; letter-spacing: .07em;
   text-transform: uppercase; margin: 0 0 2px; }
@@ -354,6 +363,9 @@ export const PANEL_CSS = `
   .inv-race { grid-template-columns: 1fr; }
   .inv-verdict h3 { font-size: 25px; }
   .inv-tab span { display: none; }
+  .inv-tabs { padding: 0 5px; }
+  .inv-tab { padding: 10px 5px; }
+  .inv-tab b { font-size: 12.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -405,6 +417,7 @@ export const PANEL_CSS = `
   border: 1px solid var(--line); background: var(--paper); color: var(--text-dim);
   display: grid; place-items: center; cursor: pointer; padding: 0;
 }
+.inv-spot-mic svg { width: 17px; height: 17px; display: block; }
 .inv-spot-mic:hover { border-color: var(--ink); color: var(--text); }
 .inv-spot-mic[data-recording="true"] {
   background: var(--red); border-color: var(--red); color: #fff;

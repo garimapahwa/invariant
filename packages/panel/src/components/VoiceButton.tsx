@@ -115,12 +115,15 @@ export function LanguagePicker({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
+  // Focus once. The parent redraws on every spoken sentence, and taking focus
+  // back each time threw a keyboard user to the top of the list.
+  useEffect(() => ref.current?.focus(), []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    ref.current?.focus();
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 

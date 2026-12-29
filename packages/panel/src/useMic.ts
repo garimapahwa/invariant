@@ -10,7 +10,7 @@
  * it to our server, which hands it to Saaras and keeps nothing.
  */
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SARVAM } from "@invariant/config";
 import type { Transport } from "./types";
 import { TransportError } from "./types";
@@ -22,7 +22,10 @@ export interface Mic {
   /** Set when the last attempt failed; one of the panel's own string keys. */
   error: "error.mic" | "error.tooLong" | "error.rateLimit" | "error.sarvam" | null;
   start(): Promise<void>;
+  /** End the clip and send it. */
   stop(): void;
+  /** End the clip and throw it away. */
+  cancel(): void;
 }
 
 export function useMic(
@@ -37,6 +40,9 @@ export function useMic(
   const chunksRef = useRef<BlobPart[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const startedAtRef = useRef(0);
+  /** The press being held right now, or 0. Every press gets its own number. */
+  const heldRef = useRef(0);
+  const pressRef = useRef(0);
 
   // Read inside the recorder callbacks, which outlive the render that made them.
   const langRef = useRef(lang);
@@ -51,8 +57,18 @@ export function useMic(
 
   const start = useCallback(async () => {
     setError(null);
+    const press = ++pressRef.current;
+    heldRef.current = press;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // The first press brings up the browser's own question, and the student
+      // lets go of the button to answer it. Recording now would have nobody
+      // holding it and nothing to end it, so close the mic and wait for the
+      // next press.
+      if (heldRef.current !== press) {
+        stream.getTracks().forEach((tr) => tr.stop());
+        return;
+      }
       streamRef.current = stream;
       const rec = new MediaRecorder(stream);
       chunksRef.current = [];
@@ -95,12 +111,17 @@ export function useMic(
       setState("recording");
     } catch {
       // Denied, or no microphone at all. Both read the same to the student.
+      heldRef.current = 0;
       setError("error.mic");
       setState("idle");
     }
   }, [stopTracks, transport]);
 
   const stop = useCallback(() => {
+    // Also called when the pointer merely leaves the button, so do nothing
+    // unless a press is really being held.
+    if (heldRef.current === 0) return;
+    heldRef.current = 0;
     const rec = recorderRef.current;
     recorderRef.current = null;
     if (rec && rec.state !== "inactive") rec.stop();
@@ -110,5 +131,20 @@ export function useMic(
     }
   }, [stopTracks]);
 
-  return { state, error, start, stop };
+  const cancel = useCallback(() => {
+    heldRef.current = 0;
+    const rec = recorderRef.current;
+    recorderRef.current = null;
+    if (!rec) return;
+    rec.onstop = null;
+    if (rec.state !== "inactive") rec.stop();
+    stopTracks();
+    setState("idle");
+  }, [stopTracks]);
+
+  // Changing tab mid-sentence drops the clip and lets go of the microphone, so
+  // its light never stays on over somebody's page.
+  useEffect(() => cancel, [cancel]);
+
+  return { state, error, start, stop, cancel };
 }

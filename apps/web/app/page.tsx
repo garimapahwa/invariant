@@ -70,7 +70,7 @@ export default function Home() {
                   sentence, so sound starts straight away.
                 </p>
                 <div className="step-mock">
-                  एक ground है, aur Saturday ke liye bahut saari <b>booking</b> requests…
+                  एक ground है, और Saturday के लिए बहुत सारी <b>booking</b> requests…
                 </div>
               </div>
             </div>
@@ -85,7 +85,7 @@ export default function Home() {
                   say yes to the rule read back to you.
                 </p>
                 <div className="step-mock">
-                  🎙 &ldquo;sabse chhoti booking pehle lo&rdquo; → <b>shortest first</b>
+                  🎙 &ldquo;सबसे छोटी booking पहले लो&rdquo; → <b>shortest first</b>
                 </div>
               </div>
             </div>

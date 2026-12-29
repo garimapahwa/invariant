@@ -12,11 +12,12 @@
  * transcripts, one rule card — or, if they disagree, both rules and a question.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { SARVAM, getLanguage, LANGUAGES } from "@invariant/config";
 import type { Rule } from "@invariant/engine";
 import type { T } from "../strings/index";
 import type { Transport } from "../types";
+import { useMic } from "../useMic";
 import { TransportError } from "../types";
 
 interface Attempt {
@@ -52,17 +53,11 @@ export function Socho({
 }) {
   const [transcript, setTranscript] = useState("");
   const [typed, setTyped] = useState("");
-  const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [second, setSecond] = useState<Attempt | null>(null);
   const [secondLang, setSecondLang] = useState<string | null>(null);
-
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<BlobPart[]>([]);
-  const streamRef = useRef<MediaStream | null>(null);
-  const startedAtRef = useRef(0);
 
   const activeLang = secondLang ?? lang;
 
@@ -77,61 +72,14 @@ export function Socho({
     setTyped(prefill.text);
   }, [prefill]);
 
-  const stopTracks = useCallback(() => {
-    streamRef.current?.getTracks().forEach((tr) => tr.stop());
-    streamRef.current = null;
-  }, []);
-
-  /** The mic is only ever asked for here, on a press. */
-  const startRecording = useCallback(async () => {
-    setError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      const rec = new MediaRecorder(stream);
-      chunksRef.current = [];
-      rec.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      rec.onstop = async () => {
-        stopTracks();
-        const seconds = (Date.now() - startedAtRef.current) / 1000;
-        if (seconds > SARVAM.stt.maxClipSeconds) {
-          setError(t("error.tooLong"));
-          return;
-        }
-        const blob = new Blob(chunksRef.current, { type: rec.mimeType || "audio/webm" });
-        if (blob.size === 0) return;
-        setBusy(true);
-        try {
-          const res = await transport.transcribe(blob, activeLang);
-          setTranscript(res.transcript);
-        } catch (err) {
-          setError(
-            err instanceof TransportError && err.code === "rate_limit"
-              ? t("error.rateLimit")
-              : t("error.sarvam"),
-          );
-        } finally {
-          setBusy(false);
-        }
-      };
-      startedAtRef.current = Date.now();
-      rec.start();
-      recorderRef.current = rec;
-      setRecording(true);
-    } catch {
-      setError(t("error.mic"));
-    }
-  }, [activeLang, stopTracks, t, transport]);
-
-  const stopRecording = useCallback(() => {
-    setRecording(false);
-    const rec = recorderRef.current;
-    recorderRef.current = null;
-    if (rec && rec.state !== "inactive") rec.stop();
-    else stopTracks();
-  }, [stopTracks]);
+  /** The mic is only ever asked for on a press. See useMic. */
+  const mic = useMic(transport, activeLang, (text) => {
+    setTranscript(text);
+    // Saaras heard nothing. Say so, rather than leaving the panel unchanged.
+    if (!text.trim()) setError(t("socho.unclear"));
+  });
+  const recording = mic.state === "recording";
+  const waiting = busy || mic.state === "working";
 
   /** Turn whatever is in the transcript into a rule, then ask Prism about it. */
   const makeRule = useCallback(
@@ -187,7 +135,7 @@ export function Socho({
   return (
     <div>
       <p className="inv-lead">{t("socho.lead")}</p>
-      {error && <div className="inv-error">{error}</div>}
+      {(mic.error || error) && <div className="inv-error">{mic.error ? t(mic.error) : error}</div>}
 
       {!current && (
         <>
@@ -195,12 +143,16 @@ export function Socho({
             type="button"
             className="inv-btn inv-mic"
             data-recording={recording ? "true" : "false"}
-            disabled={busy}
-            onPointerDown={() => void startRecording()}
-            onPointerUp={stopRecording}
-            onPointerLeave={() => recording && stopRecording()}
+            disabled={waiting}
+            onPointerDown={() => {
+              setError(null);
+              void mic.start();
+            }}
+            onPointerUp={mic.stop}
+            onPointerLeave={mic.stop}
+            onPointerCancel={mic.stop}
           >
-            {recording ? t("socho.release") : busy ? t("socho.thinking") : t("socho.hold")}
+            {recording ? t("socho.release") : waiting ? t("socho.thinking") : t("socho.hold")}
           </button>
 
           {transcript && (
@@ -219,10 +171,10 @@ export function Socho({
                 <button
                   type="button"
                   className="inv-btn inv-btn-primary"
-                  disabled={busy}
+                  disabled={waiting}
                   onClick={() => void makeRule(transcript)}
                 >
-                  {busy ? t("socho.thinking") : t("check.submit")}
+                  {waiting ? t("socho.thinking") : t("check.submit")}
                 </button>
               </div>
             </div>
@@ -249,9 +201,9 @@ export function Socho({
               <button
                 type="submit"
                 className="inv-btn inv-btn-primary"
-                disabled={busy || typed.trim() === ""}
+                disabled={waiting || typed.trim() === ""}
               >
-                {busy ? t("socho.thinking") : t("check.submit")}
+                {waiting ? t("socho.thinking") : t("check.submit")}
               </button>
             </div>
           </form>
@@ -368,10 +320,10 @@ export function Socho({
             <button
               type="button"
               className="inv-btn inv-btn-primary"
-              disabled={busy || typed.trim() === ""}
+              disabled={waiting || typed.trim() === ""}
               onClick={() => void makeRule(typed)}
             >
-              {busy ? t("socho.thinking") : t("check.submit")}
+              {waiting ? t("socho.thinking") : t("check.submit")}
             </button>
           </div>
         </div>

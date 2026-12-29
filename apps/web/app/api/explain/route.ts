@@ -26,6 +26,8 @@ import {
 } from "@/lib/prompts";
 import { getDemoQuestion, DEMO_QUESTIONS, type DemoQuestion } from "@/lib/questions";
 import { checkLimit, visitorOf, tooMany, bad, MAX_QUESTION_CHARS } from "@/lib/guard";
+import { givesItAway } from "@/lib/leaks";
+import { inOwnScript, isEnglish } from "@/lib/script";
 import { SARVAM, getLanguage, LIMITS } from "@invariant/config";
 
 export const runtime = "nodejs";
@@ -46,6 +48,15 @@ function isRealSentence(s: unknown): s is string {
 /** Whatever the model put in an array field, as real trimmed strings. */
 function clean(value: unknown): string[] {
   return Array.isArray(value) ? value.filter(isRealSentence).map((s) => s.trim()) : [];
+}
+
+/** One line in the student's language. A failed translation keeps the line. */
+async function carryOver(line: string, lang: string): Promise<string> {
+  try {
+    return await translate(line, lang);
+  } catch {
+    return line;
+  }
 }
 
 /**
@@ -105,9 +116,31 @@ async function retell(
     }
 
     const sentences = clean(parsed.sentences).filter((s) => !isPlaceholder(s));
-    if (sentences.join("").length >= MIN_USEFUL_CHARS) return sentences;
+    if (sentences.join("").length < MIN_USEFUL_CHARS) continue;
+    return sentences;
   }
   return [];
+}
+
+/**
+ * The retelling, always in the student's own script.
+ *
+ * Asked directly, 105B often answers a Hindi or Punjabi request in English
+ * letters, or in plain English. Writing it in English and translating it comes
+ * back in the right script every time (the walkthrough already works that way),
+ * so that is the way out when the direct answer is not readable.
+ */
+async function retellFor(q: DemoQuestion, questionText: string, lang: string, variant: number): Promise<string[]> {
+  const direct = await retell(q, questionText, lang, variant);
+  if (lang === "en-IN" || direct.length === 0) return direct;
+
+  if (inOwnScript(direct.join(" "), lang)) {
+    return Promise.all(direct.map((x) => (isEnglish(x) ? carryOver(x, lang) : x)));
+  }
+
+  const english = isEnglish(direct.join(" ")) ? direct : await retell(q, questionText, "en-IN", variant);
+  if (english.length === 0) return direct;
+  return Promise.all(english.map((x) => carryOver(x, lang)));
 }
 
 /**
@@ -135,7 +168,7 @@ async function reason(q: DemoQuestion): Promise<{ walkthrough: string[]; followU
     const parsed = JSON.parse(raw) as { walkthrough?: unknown; followUps?: unknown };
     const walkthrough = clean(parsed.walkthrough).filter((s) => !isPlaceholder(s));
     const followUps = clean(parsed.followUps)
-      .filter((s) => !isPlaceholder(s))
+      .filter((s) => !isPlaceholder(s) && !givesItAway(s))
       .slice(0, 3);
 
     // All or nothing on the walkthrough: half a chain of reasoning is worse
@@ -145,6 +178,82 @@ async function reason(q: DemoQuestion): Promise<{ walkthrough: string[]; followU
   } catch {
     return empty;
   }
+}
+
+/**
+ * How to read the worked example on the booking question.
+ *
+ * Which bookings clash is a fact, so code states it. The model sometimes got a
+ * pair wrong, and a wrong fact in the student's own language is worse than none.
+ */
+function readBookings(input: string): string[] {
+  const list = [...input.matchAll(/\[\s*(\d+)\s*,\s*(\d+)\s*\]/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+  const lines: string[] = [];
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const [a, b] = [list[i]!, list[j]!].sort((x, y) => x[0] - y[0]) as [readonly [number, number], readonly [number, number]];
+      const [A, B] = [`[${a.join(",")}]`, `[${b.join(",")}]`];
+      const from = Math.max(a[0], b[0]);
+      const to = Math.min(a[1], b[1]);
+      if (from < to) lines.push(`${A} and ${B} both want the ground from ${from} to ${to}, so they clash.`);
+      else if (from === to) lines.push(`${A} ends at ${from}, exactly when ${B} starts. Touching is fine, so they do not clash.`);
+    }
+  }
+  return lines;
+}
+
+/** "1 minute", "2 minutes". */
+const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+
+/** The same for the chai queue: what happens in the order the orders came in. */
+function readChai(input: string, answer: number): string[] {
+  const orders = [...input.matchAll(/\d+/g)].map((m) => Number(m[0]));
+  if (orders.length < 2) return [];
+  let clock = 0;
+  let total = 0;
+  const lines = orders.map((minutes) => {
+    const waited = clock;
+    total += waited;
+    clock += minutes;
+    return waited === 0
+      ? `Take them as they came. The order that needs ${count(minutes, "minute")} starts right away, so that person waits 0 minutes.`
+      : `Then the order that needs ${count(minutes, "minute")} starts after ${count(waited, "minute")}, so that person waits ${count(waited, "minute")}.`;
+  });
+  lines.push(`All the waiting added up is ${count(total, "minute")}.`);
+  return [...lines, betterOrder(total, answer, "total waiting time")];
+}
+
+/** And for the assignments: when each one finishes, and how late that is. */
+function readDeadlines(input: string, answer: number): string[] {
+  const pile = [...input.matchAll(/\(\s*(\d+)\s*,\s*(\d+)\s*\)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+  if (pile.length < 2) return [];
+  let clock = 0;
+  let worst = 0;
+  const lines = pile.map(([hours, due]) => {
+    clock += hours;
+    const late = Math.max(0, clock - due);
+    worst = Math.max(worst, late);
+    const done = `(${hours},${due}) takes ${count(hours, "hour")} and is due at hour ${due}. Done in the order given, it finishes at hour ${clock}`;
+    return late === 0 ? `${done}, so it is not late.` : `${done}, so it is late by ${late}.`;
+  });
+  lines.push(`The worst lateness here is ${worst}.`);
+  return [...lines, betterOrder(worst, answer, "worst lateness")];
+}
+
+/** Says that a better order exists, never which one: that is for the student. */
+function betterOrder(got: number, answer: number, what: string): string {
+  return got > answer
+    ? `The answer is ${answer}, so some other order gives a smaller ${what}. Finding that order is your job.`
+    : `The answer ${answer} is the smallest possible ${what}.`;
+}
+
+/** The worked example read out by code, for the questions we wrote ourselves. */
+function factsFor(q: DemoQuestion): string[] {
+  const { input, answer } = q.example;
+  if (q.id === "chai") return readChai(input, answer);
+  if (q.id === "deadlines") return readDeadlines(input, answer);
+  const clashes = readBookings(input);
+  return clashes.length > 0 ? [...clashes, `The answer ${answer} is how many bookings you can keep.`] : [];
 }
 
 /** The model's own filler, when it gives up: "sentence2", "step 3", "...". */
@@ -183,21 +292,21 @@ export async function POST(req: Request) {
     constraints: [],
   };
 
-  // 105B writes in the 11 voice languages directly; the other 12 go via English.
-  const writeIn = language.voice ? lang : "en-IN";
-
   // The walkthrough needs a worked example to talk about. An arbitrary page
   // does not have one, so there is nothing to walk through and we do not ask.
   const hasExample = Boolean(known && q.example.input);
 
   try {
     const [retelling, reasoning] = await Promise.all([
-      retell(q, questionText, writeIn, body.variant ?? 0),
+      language.voice
+        ? retellFor(q, questionText, lang, body.variant ?? 0)
+        : retell(q, questionText, "en-IN", body.variant ?? 0),
       hasExample ? reason(q) : Promise.resolve({ walkthrough: [], followUps: [] }),
     ]);
 
     let sentences = retelling;
-    let walkthrough = reasoning.walkthrough;
+    const facts = known ? factsFor(q) : [];
+    let walkthrough = facts.length > 0 ? facts : reasoning.walkthrough;
     let followUps = reasoning.followUps;
 
     if (sentences.length === 0) {
@@ -218,7 +327,7 @@ export async function POST(req: Request) {
     // rule, so Prism reads it before anyone sees it. A walkthrough that leaks
     // is dropped — the retelling still goes out, and the student still gets the
     // chance to work the rule out themselves.
-    if (walkthrough.length > 0) {
+    if (walkthrough.length > 0 && facts.length === 0) {
       try {
         if ((await leaksSelectionRule(walkthrough.join(" "))) >= 0.5) walkthrough = [];
       } catch {

@@ -21,6 +21,8 @@ import { TransportError } from "../types";
 interface Msg {
   role: "user" | "assistant";
   content: string;
+  /** The language it was asked or answered in. */
+  lang: string;
 }
 
 export function Chat({
@@ -60,13 +62,16 @@ export function Chat({
     setDraft("");
     setError(null);
     setFollowUps([]);
-    setHistory([...before, { role: "user", content: text }]);
+    setHistory([...before, { role: "user", content: text, lang }]);
     setBusy(true);
     busyRef.current = true;
 
     try {
-      const res = await transport.chat({ questionText, lang, history: before, message: text });
-      setHistory((h) => [...h, { role: "assistant", content: res.reply }]);
+      // Only this language's part of the thread goes along. Sent the Tamil
+      // before a Hindi question, the model answers the Hindi one in Tamil.
+      const thread = before.filter((m) => m.lang === lang).map(({ role, content }) => ({ role, content }));
+      const res = await transport.chat({ questionText, lang, history: thread, message: text });
+      setHistory((h) => [...h, { role: "assistant", content: res.reply, lang }]);
       setFollowUps(res.followUps ?? []);
     } catch (err) {
       setError(
@@ -81,9 +86,13 @@ export function Chat({
     }
   };
 
+  // Chips belong to the language they were written in.
+  useEffect(() => setFollowUps([]), [lang]);
+
   // A question asked from the palette bar. The nonce is what makes the same
-  // question asked twice go through twice.
-  const lastPrefill = useRef<number>(-1);
+  // question asked twice go through twice. One that was already there when this
+  // opened has been asked before, so it is not asked again.
+  const lastPrefill = useRef<number>(prefill?.nonce ?? -1);
   useEffect(() => {
     if (!prefill) return;
     if (prefill.nonce === lastPrefill.current) return;
@@ -103,8 +112,8 @@ export function Chat({
           <div
             key={i}
             className={m.role === "user" ? "inv-msg inv-msg-user" : "inv-msg inv-msg-bot"}
-            lang={lang}
-            dir={dir}
+            lang={m.lang}
+            dir={getLanguage(m.lang)?.dir ?? "ltr"}
           >
             {m.content}
           </div>

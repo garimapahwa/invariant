@@ -53,7 +53,9 @@ export function Samjho({
         </div>
       )}
 
-      {hasText && (
+      {/* Only where there is a voice. In the 12 text-only languages these did
+          nothing, and Replay ended in "Sarvam did not answer". */}
+      {hasText && language?.voice && (
         <div className="inv-controls">
           {speaking ? (
             <button type="button" className="inv-btn" onClick={voice.pause}>

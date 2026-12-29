@@ -7,6 +7,7 @@
  * never a blank.
  */
 
+import { getLanguage } from "@invariant/config";
 import { SOURCE, fill, type StringKey } from "./source";
 
 // The 11 that speak and listen.
@@ -100,9 +101,13 @@ export function translatedLanguages(): string[] {
  */
 export function makeT(lang: string) {
   const bundle = BUNDLES[lang];
+  const rtl = getLanguage(lang)?.dir === "rtl";
   return function t(key: StringKey, vars?: Record<string, string | number>): string {
     const template = bundle?.[key] ?? SOURCE[key];
-    return vars ? fill(template, vars) : template;
+    const text = vars ? fill(template, vars) : template;
+    // English that falls through into a right-to-left panel keeps its own
+    // direction, or its full stop lands at the wrong end of the line.
+    return rtl && template === SOURCE[key] ? `\u2066${text}\u2069` : text;
   };
 }
 

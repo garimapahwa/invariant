@@ -15,7 +15,10 @@ interface Bucket {
 }
 
 const buckets = new Map<string, Bucket>();
-let globalDay = { count: 0, resetAt: Date.now() + 86_400_000 };
+const globalDays = {
+  ask: { count: 0, resetAt: Date.now() + 86_400_000 },
+  speech: { count: 0, resetAt: Date.now() + 86_400_000 },
+};
 
 const MINUTE = 60_000;
 const DAY = 86_400_000;
@@ -32,26 +35,38 @@ export interface Limited {
   retryAfter?: number;
 }
 
-export function checkLimit(visitor: string): Limited {
+/**
+ * One explanation is a single question but seven or eight spoken sentences.
+ * Counted together, three explanations in a minute used up the whole allowance
+ * and the panel said Sarvam was down. So speech is counted on its own.
+ */
+export function checkLimit(visitor: string, kind: "ask" | "speech" = "ask"): Limited {
   const now = Date.now();
+  const L = LIMITS.rateLimit;
+  const [perMinute, perDay, perDayGlobal] =
+    kind === "speech"
+      ? [L.speechPerVisitorPerMinute, L.speechPerVisitorPerDay, L.speechPerDayGlobal]
+      : [L.perVisitorPerMinute, L.perVisitorPerDay, L.perDayGlobal];
 
-  if (now > globalDay.resetAt) globalDay = { count: 0, resetAt: now + DAY };
-  if (globalDay.count >= LIMITS.rateLimit.perDayGlobal) {
+  if (now > globalDays[kind].resetAt) globalDays[kind] = { count: 0, resetAt: now + DAY };
+  const globalDay = globalDays[kind];
+  if (globalDay.count >= perDayGlobal) {
     return { ok: false, retryAfter: Math.ceil((globalDay.resetAt - now) / 1000) };
   }
 
-  let b = buckets.get(visitor);
+  const id = `${kind}:${visitor}`;
+  let b = buckets.get(id);
   if (!b) {
     b = { minute: { count: 0, resetAt: now + MINUTE }, day: { count: 0, resetAt: now + DAY } };
-    buckets.set(visitor, b);
+    buckets.set(id, b);
   }
   if (now > b.minute.resetAt) b.minute = { count: 0, resetAt: now + MINUTE };
   if (now > b.day.resetAt) b.day = { count: 0, resetAt: now + DAY };
 
-  if (b.minute.count >= LIMITS.rateLimit.perVisitorPerMinute) {
+  if (b.minute.count >= perMinute) {
     return { ok: false, retryAfter: Math.ceil((b.minute.resetAt - now) / 1000) };
   }
-  if (b.day.count >= LIMITS.rateLimit.perVisitorPerDay) {
+  if (b.day.count >= perDay) {
     return { ok: false, retryAfter: Math.ceil((b.day.resetAt - now) / 1000) };
   }
 

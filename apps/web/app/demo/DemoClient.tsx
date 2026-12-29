@@ -50,7 +50,7 @@ const SAMPLES: Record<string, { lang: string; label: string; text: string; hint:
   ],
 };
 
-type MobileTab = "question" | "speak" | "result";
+type MobileTab = "question" | "speak";
 
 export function DemoClient({ question }: { question: DemoQuestion }) {
   const [lang, setLang] = useStoredLang();
@@ -82,7 +82,7 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
       </div>
 
       <nav className="m-tabs" role="tablist">
-        {(["question", "speak", "result"] as MobileTab[]).map((id) => (
+        {(["question", "speak"] as MobileTab[]).map((id) => (
           <button
             key={id}
             type="button"

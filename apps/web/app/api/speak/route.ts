@@ -14,7 +14,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const limit = checkLimit(visitorOf(req));
+  const limit = checkLimit(visitorOf(req), "speech");
   if (!limit.ok) return tooMany(limit.retryAfter);
 
   let body: { text?: string; lang?: string; pace?: number };

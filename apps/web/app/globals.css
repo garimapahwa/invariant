@@ -210,7 +210,7 @@ footer a { text-decoration: underline; text-underline-offset: 2px; }
  * setup page
  * ================================================================ */
 
-.setup { padding: 70px 0 40px; }
+.setup { padding-top: 70px; padding-bottom: 40px; }
 .setup h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: -0.03em; }
 .setup .sub { margin: 0 0 30px; color: var(--dim); font-size: 16px; }
 .setup-note {
@@ -256,10 +256,9 @@ kbd {
   background: var(--paper); border: 1px solid var(--line);
   border-radius: 12px; padding: 22px 24px;
 }
-.q-head {
-  display: flex; align-items: flex-start; justify-content: space-between;
-  gap: 16px; margin-bottom: 14px; flex-wrap: wrap;
-}
+/* The languages always get their own row. Beside the title they only fitted for
+   some languages, and the question jumped whenever the button's text changed. */
+.q-head { display: grid; gap: 12px; margin-bottom: 16px; }
 .q-number { color: var(--dim); font-family: var(--mono); font-size: 11.5px; margin-bottom: 3px; }
 .q-title { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
 .q-body { font-size: 15px; line-height: 1.7; }
@@ -273,7 +272,7 @@ kbd {
 .q-example dd { margin: 2px 0 9px; }
 .q-example dd:last-child { margin-bottom: 0; }
 
-.q-constraints { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.q-constraints { margin-top: 20px; padding: 16px 0 0; border-top: 1px solid var(--line-soft); }
 .q-constraints h2 { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase;
   color: var(--dim); margin: 0 0 8px; }
 .q-constraints ul { margin: 0; padding-inline-start: 19px; color: var(--dim); font-size: 13.5px; }
@@ -291,7 +290,7 @@ kbd {
 .panel-side { position: sticky; top: 64px; height: calc(100dvh - 84px); min-width: 0; }
 
 /* sample answers */
-.samples { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.samples { margin-top: 22px; padding: 18px 0 0; border-top: 1px solid var(--line-soft); }
 .samples h2 { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase;
   color: var(--dim); margin: 0 0 7px; }
 .samples-note { color: var(--dim); font-size: 13px; margin: 0 0 11px; }
@@ -324,7 +323,11 @@ kbd {
   }
   .m-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
   .page[data-m="question"] .panel-side { display: none; }
-  .page[data-m="speak"] .q-col, .page[data-m="result"] .q-col { display: none; }
+  .page[data-m="speak"] .q-col { display: none; }
+
+  /* The tagline is on the panel already. Without it the logo and button fit. */
+  .app-brand span { display: none; }
+  .app-top .btn { white-space: nowrap; }
 }
 
 @media (max-width: 680px) {

@@ -78,7 +78,7 @@ export function HeroMock() {
           </div>
           <div className="mock-step" data-on={on(3)}>
             <div className="step-mock" style={{ marginTop: 4 }}>
-              🎙 &ldquo;sabse chhoti booking pehle lo&rdquo;
+              🎙 &ldquo;सबसे छोटी booking पहले लो&rdquo;
             </div>
           </div>
         </div>
@@ -86,13 +86,13 @@ export function HeroMock() {
         <div className="mock-side">
           <div className="mock-step" data-on={on(2)}>
             <div className="mock-line" data-on={on(2)}>
-              एक ground है, aur Saturday ke liye bahut saari booking requests.
+              एक ground है, और Saturday के लिए बहुत सारी booking requests।
             </div>
             <div className="mock-line" data-on={stage >= 3 ? "true" : "false"}>
-              Do bookings clash karti hain agar unka time overlap ho.
+              दो bookings clash करती हैं अगर उनका time overlap हो।
             </div>
             <div className="mock-line">
-              Jitni zyada bookings fit kar sako, utna achha.
+              जितनी ज़्यादा bookings को हाँ बोल सको, उतना अच्छा।
             </div>
           </div>
 

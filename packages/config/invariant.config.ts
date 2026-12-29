@@ -189,7 +189,8 @@ export const LANGUAGES: readonly Language[] = [
   { code: "ne-IN",  endonym: "नेपाली",       english: "Nepali",    voice: false, speaker: null, translator: "sarvam-translate:v1", dir: "ltr", font: "Noto Sans Devanagari" },
   { code: "kok-IN", endonym: "कोंकणी",       english: "Konkani",   voice: false, speaker: null, translator: "sarvam-translate:v1", dir: "ltr", font: "Noto Sans Devanagari" },
   { code: "ks-IN",  endonym: "کٲشُر",        english: "Kashmiri",  voice: false, speaker: null, translator: "sarvam-translate:v1", dir: "rtl", font: "Noto Nastaliq Urdu" },
-  { code: "sd-IN",  endonym: "سنڌي",         english: "Sindhi",    voice: false, speaker: null, translator: "sarvam-translate:v1", dir: "rtl", font: "Noto Naskh Arabic" },
+  // Sarvam Translate writes Sindhi in Devanagari, so it reads left to right.
+  { code: "sd-IN",  endonym: "सिन्धी",       english: "Sindhi",    voice: false, speaker: null, translator: "sarvam-translate:v1", dir: "ltr", font: "Noto Sans Devanagari" },
   { code: "sa-IN",  endonym: "संस्कृतम्",     english: "Sanskrit",  voice: false, speaker: null, translator: "sarvam-translate:v1", dir: "ltr", font: "Noto Sans Devanagari" },
   { code: "sat-IN", endonym: "ᱥᱟᱱᱛᱟᱲᱤ",     english: "Santali",   voice: false, speaker: null, translator: "sarvam-translate:v1", dir: "ltr", font: "Noto Sans Ol Chiki" },
   { code: "mni-IN", endonym: "ꯃꯤꯇꯩꯂꯣꯟ",     english: "Manipuri",  voice: false, speaker: null, translator: "sarvam-translate:v1", dir: "ltr", font: "Noto Sans Meetei Mayek" },
@@ -231,6 +232,10 @@ export const LIMITS = {
     perVisitorPerMinute: 20,
     perVisitorPerDay: 200,
     perDayGlobal: 5000,
+    /** Speech is asked for one sentence at a time, so it has its own, larger cap. */
+    speechPerVisitorPerMinute: 90,
+    speechPerVisitorPerDay: 1500,
+    speechPerDayGlobal: 20000,
   },
 } as const;
 

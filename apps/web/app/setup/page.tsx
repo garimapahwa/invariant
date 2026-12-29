@@ -16,7 +16,7 @@ export default function Setup() {
         </p>
 
         <div className="setup-note">
-          <b>Not on the Chrome Web Store.</b> Review takes days and this was built for a weekend
+          <b>Not on the Chrome Web Store.</b> Review takes days and this was built for a
           hackathon, so you load the folder yourself. The code is all on{" "}
           <a href={PRODUCT.repo} target="_blank" rel="noreferrer">
             GitHub
@@ -82,7 +82,8 @@ export default function Setup() {
             <div>
               <h3>Open a question and press ⌘K</h3>
               <p>
-                Go to any problem page and press <b>⌘K</b> — <b>Ctrl K</b> on Windows and Linux. A
+                Go to any problem page and press <b>⌘K</b> — <b>Ctrl K</b> on Windows and Linux. If
+                the page was already open, refresh it once first. A
                 bar drops into the middle of the page, the way Spotlight does. Type a doubt, or hold
                 the mic and say it out loud in your own language. <b>Esc</b> closes it again.
               </p>

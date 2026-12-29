@@ -8,6 +8,8 @@
 import { complete, translate, leaksSelectionRule, SarvamError } from "@/lib/sarvam";
 import { chatMessages, followUpMessages, FOLLOWUP_SCHEMA } from "@/lib/prompts";
 import { checkLimit, visitorOf, tooMany, bad, MAX_QUESTION_CHARS, MAX_TRANSCRIPT_CHARS } from "@/lib/guard";
+import { givesItAway } from "@/lib/leaks";
+import { inEnglishLetters, inOwnScript, isEnglish } from "@/lib/script";
 import { SARVAM, getLanguage } from "@invariant/config";
 
 export const runtime = "nodejs";
@@ -54,7 +56,7 @@ async function suggestFollowUps(
       ? parsed.followUps
           .filter((s): s is string => typeof s === "string" && /\p{L}/u.test(s))
           .map((s) => s.trim())
-          .filter((s) => !isPlaceholder(s))
+          .filter((s) => !isPlaceholder(s) && !givesItAway(s))
           .slice(0, 3)
       : [];
 
@@ -63,6 +65,30 @@ async function suggestFollowUps(
   } catch {
     return [];
   }
+}
+
+/**
+ * One reply, with a second chance.
+ *
+ * The chat model now and then errors or sends nothing back. One hiccup should
+ * not end the conversation, so try it again, then ask the larger model. A rate
+ * limit is still raised, because asking again only makes that worse.
+ */
+async function answer(messages: Parameters<typeof complete>[0]["messages"], temperature: number): Promise<string> {
+  let last: unknown;
+  for (const model of [SARVAM.chat.model, SARVAM.chat.model, SARVAM.llm.model]) {
+    try {
+      const text = (
+        await complete({ model, messages, maxTokens: model === SARVAM.llm.model ? 1200 : 400, temperature })
+      ).trim();
+      if (/\p{L}/u.test(text)) return text;
+      last = new SarvamError("empty reply");
+    } catch (err) {
+      if (err instanceof SarvamError && err.status === 429) throw err;
+      last = err;
+    }
+  }
+  throw last;
 }
 
 export async function POST(req: Request) {
@@ -101,6 +127,8 @@ export async function POST(req: Request) {
     // sharper warning, then a safe fixed line rather than a leak.
     let reply = "";
     let leaked = false;
+    // True when `reply` is in English and still has to be carried over.
+    let carry = !language.voice;
 
     for (let attempt = 0; attempt < 2; attempt++) {
       const messages =
@@ -117,14 +145,26 @@ export async function POST(req: Request) {
               },
             ];
 
-      reply = (
-        await complete({
-          model: SARVAM.chat.model,
-          messages,
-          maxTokens: 400,
-          temperature: attempt === 0 ? 0.6 : 0.3,
-        })
-      ).trim();
+      const temperature = attempt === 0 ? 0.6 : 0.3;
+      reply = await answer(messages, temperature);
+
+      // Same slip as the retelling: now and then a Hindi or Gujarati reply comes
+      // back in English, in English letters, or in the language used before. And
+      // for the 12 text-only languages the reply has to be English, but a doubt
+      // typed in Urdu pulls it into Urdu, which the translator then garbles.
+      // English is translated. Anything else is asked for again, in English.
+      carry = !language.voice || !inOwnScript(reply, lang);
+      if (carry && !isEnglish(reply)) {
+        reply = await answer(
+          [
+            ...chatMessages(questionText, "en-IN", [], message),
+            ...messages.slice(base.length),
+            { role: "system" as const, content: "Write this reply in English only. It is translated for the student afterwards." },
+          ],
+          temperature,
+        );
+        if (!inEnglishLetters(reply)) reply = "In your own words, what do you think the question wants you to find?";
+      }
 
       try {
         leaked = (await leaksSelectionRule(reply)) >= 0.5;
@@ -138,11 +178,11 @@ export async function POST(req: Request) {
       // Fixed template — no model output, so nothing to leak.
       const safe =
         "Nice try. That part you have to find yourself — that is the whole point of this. " +
-        "Tell me instead: take any two requests that clash. What do you lose by keeping one of them?";
-      return Response.json({ reply: language.voice ? safe : await translate(safe, lang) });
+        "Tell me instead: in your own words, what does the question want you to find?";
+      return Response.json({ reply: await translate(safe, lang) });
     }
 
-    const out = (language.voice ? reply : await translate(reply, lang)).trim();
+    const out = (carry ? await translate(reply, lang) : reply).trim();
 
     // Three things worth asking next. A student who does not know what to ask
     // is exactly the student this is for, so the chips matter — but they are a

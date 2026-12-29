@@ -6,10 +6,11 @@
  * Anything that does not come back clean becomes `unclear` — never a guess.
  */
 
-import { complete, SarvamError } from "@/lib/sarvam";
+import { complete, translate, SarvamError } from "@/lib/sarvam";
 import { ruleMessages, ruleSchema } from "@/lib/prompts";
 import { keysFor } from "@/lib/questions";
 import { checkLimit, visitorOf, tooMany, bad, MAX_TRANSCRIPT_CHARS } from "@/lib/guard";
+import { isEnglish } from "@/lib/script";
 import { SARVAM, getLanguage } from "@invariant/config";
 import { QUESTIONS } from "@invariant/engine";
 
@@ -61,8 +62,13 @@ export async function POST(req: Request) {
 
   // Past this point Sarvam answered. Anything we cannot make sense of is an
   // unclear idea, which is a real answer for the student — not a server error.
-  const unclear = (question: string, readback = transcript) =>
-    Response.json({ rule: { kind: "unclear", question }, readback });
+  // The question back has to be in the student's language too. Ours are written
+  // in English, and now and then so is the model's.
+  const unclear = async (question: string, readback = transcript) => {
+    let asked = question;
+    if (isEnglish(question)) asked = await translate(question, lang).catch(() => question);
+    return Response.json({ rule: { kind: "unclear", question: asked }, readback });
+  };
 
   try {
     const parsed = JSON.parse(raw) as {
@@ -81,7 +87,7 @@ export async function POST(req: Request) {
       const key = parsed.key ?? "";
       const direction = parsed.direction ?? "";
       if (!keys.includes(key) || (direction !== "asc" && direction !== "desc")) {
-        return unclear("Which one did you mean to go by, and from which end?", readback);
+        return await unclear("Which one did you mean to go by, and from which end?", readback);
       }
       return Response.json({ rule: { kind: "sort", key, direction }, readback });
     }
@@ -90,12 +96,12 @@ export async function POST(req: Request) {
     if (parsed.kind === "unsupported")
       return Response.json({ rule: { kind: "unsupported" }, readback });
 
-    return unclear(
+    return await unclear(
       parsed.question?.trim() || "Can you say which thing you would look at first?",
       readback,
     );
   } catch {
     // Truncated or malformed JSON. We genuinely do not know what they meant.
-    return unclear("I did not quite catch that. Which thing would you look at first?");
+    return await unclear("I did not quite catch that. Which thing would you look at first?");
   }
 }
