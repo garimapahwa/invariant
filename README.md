@@ -397,16 +397,33 @@ so the browser genuinely captured speech. Every layer was checked separately:
   through Sarvam's own ears, with `interval` correctly kept in Latin script.
 - `/api/transcribe` returns 200 for both wav and webm.
 
+**The bug that testing it found.** Saaras rejects a Content-Type that carries
+parameters: `audio/webm` is accepted, `audio/webm;codecs=opus` comes back as an
+error. MediaRecorder reports the second form — it is what every browser puts on
+the blob — so **the microphone had never worked, on either surface, for anyone**,
+and the only symptom was a generic "Sarvam did not answer".
+
+`transcribe()` in `apps/web/lib/sarvam.ts` now strips the parameters and gives
+the part a filename matching the bytes. Checked against the live deployment with
+the same audio under four Content-Types — `audio/webm;codecs=opus`,
+`audio/webm`, `audio/wav`, `audio/mp4;codecs=mp4a.40.2` — all four return 200
+and the correct transcript. Before the fix the first of those was the only one
+that failed.
+
+**Press-and-hold, verified end to end.** Holding the mic button in the panel on a
+live problem page records, releases, uploads through the service worker and puts
+a transcript back on screen: 105 characters from a real microphone. The feature
+works.
+
 **Not verified:**
 
-- **Press-and-hold in the real panel has not produced a transcript end to end.**
-  Driving the mic button with synthesised pointer events against the fake audio
-  device, recording starts and stops correctly — the button flips to "Release to
-  stop" — but the panel then shows the generic Sarvam error rather than a
-  transcript. Every layer underneath it passes on its own, so this looks like
-  the test harness rather than the product, but that is a guess and it is not
-  evidence. **Hold the mic once yourself before claiming voice input works.**
-  Typing an approach is verified end to end and is unaffected.
+- Nothing about the microphone has been checked with *known* speech through the
+  panel. Chrome's fake-audio-file capture produced silence when combined with
+  the fake device flag, and without that flag Chrome uses the real microphone —
+  so the end-to-end run proves the plumbing with live room audio, not that a
+  given sentence survives the round trip. The `/api/transcribe` layer separately
+  does prove that: Bulbul's wav came back from Saaras as
+  *"जो interval सबसे छोटा है, वो पहले लो।"*, word for word.
 - `sarvam-translate:v1` rate-limits under load. A handful of interface keys in
   the smaller languages kept their English after three retries; the per-language
   counts are visible by diffing `generated/*.json` against `source.ts`.

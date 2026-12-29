@@ -86,9 +86,41 @@ export async function speak(text: string, lang: string, pace: number = SARVAM.tt
  * Saaras — speech to text
  * ------------------------------------------------------------------ */
 
+/**
+ * Saaras rejects a Content-Type that carries parameters.
+ *
+ * `audio/webm` is accepted; `audio/webm;codecs=opus` comes back as an error.
+ * MediaRecorder always reports the second form — it is what every browser puts
+ * on the blob — so without this the microphone fails on both surfaces, every
+ * time, with nothing in the message to say why. Verified against the live API
+ * on 2026-12-29: same bytes, same filename, only the parameter differing, 200
+ * against 502.
+ *
+ * The extension sends the browser's string through unchanged on purpose, so the
+ * normalising happens here, once, where both surfaces pass through.
+ */
+function baseMime(type: string): string {
+  const base = (type.split(";")[0] ?? "").trim().toLowerCase();
+  return base || "audio/webm";
+}
+
+/** A name whose extension matches the bytes, since the API looks at both. */
+function clipName(mime: string): string {
+  if (mime.includes("wav") || mime.includes("x-wav")) return "clip.wav";
+  if (mime.includes("ogg")) return "clip.ogg";
+  if (mime.includes("mp4") || mime.includes("m4a")) return "clip.mp4";
+  if (mime.includes("mpeg") || mime.includes("mp3")) return "clip.mp3";
+  return "clip.webm";
+}
+
 export async function transcribe(file: Blob, lang: string) {
+  const mime = baseMime(file.type);
+  // Re-wrap rather than forward: the incoming blob's own type is what would
+  // otherwise become the part's Content-Type, parameters and all.
+  const clean = new Blob([await file.arrayBuffer()], { type: mime });
+
   const form = new FormData();
-  form.append("file", file, "clip.webm");
+  form.append("file", clean, clipName(mime));
   form.append("model", SARVAM.stt.model);
   form.append("mode", SARVAM.stt.mode);
   form.append("language_code", getLanguage(lang)?.code ?? "unknown");
