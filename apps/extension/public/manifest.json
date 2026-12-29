@@ -26,7 +26,7 @@
       "run_at": "document_idle"
     }
   ],
-  "host_permissions": ["https://invariant-demo.vercel.app/*"],
+  "host_permissions": ["https://invariant-gamma.vercel.app/*"],
   "permissions": ["storage"],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"

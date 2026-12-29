@@ -7,10 +7,10 @@ dist/
 out/
 *.tsbuildinfo
 
-# env — never commit keys
-.env
-.env.local
-.env.*.local
+# env — never commit keys.
+# Deliberately broad: the Vercel CLI writes VERCEL_OIDC_TOKEN into .env.local,
+# so more than one secret lives in there now.
+.env*
 
 # build instructions (local only)
 build-prompt.md
@@ -19,4 +19,6 @@ build-prompt.md
 .DS_Store
 *.log
 coverage/
-.vercel/
+
+# vercel — local project link, written by `vercel link`
+.vercel

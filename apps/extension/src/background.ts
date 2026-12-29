@@ -10,9 +10,15 @@
  * and is gone the moment the response is returned.
  */
 
-/** Where our routes live. Swapped at build time for a local server. */
+/**
+ * Where our routes live. Swapped at build time for a local server.
+ *
+ * This must match `host_permissions` in manifest.json. If the two drift, the
+ * extension loads, the palette opens, and every single request fails with an
+ * opaque network error — so change both or neither.
+ */
 const SERVER = (import.meta.env?.VITE_INVARIANT_SERVER as string | undefined)
-  ?? "https://invariant-demo.vercel.app";
+  ?? "https://invariant-gamma.vercel.app";
 
 type Payload = Record<string, unknown>;
 

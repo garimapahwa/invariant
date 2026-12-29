@@ -4,8 +4,8 @@
 
 Built for the Sarvam Year-End Hackathon — track: *Learn a New Skill*.
 
-- **Live demo:** _add the Vercel URL here once deployed_
-- **Extension:** [`/setup`](apps/web/app/setup/page.tsx) on the live site, or
+- **Live demo:** **https://invariant-gamma.vercel.app**
+- **Extension:** https://invariant-gamma.vercel.app/setup, or
   `apps/web/public/invariant-extension.zip` in this repo
 - **Repo:** https://github.com/garimapahwa/invariant
 
@@ -333,6 +333,9 @@ that does not.
 - 65/65 engine tests. `tsc --noEmit` clean in engine, panel, web and extension.
 - All five pages return 200, and the extension zip unpacks byte-identical to
   `dist`.
+- **The same 16/16 against the live deployment**, not just localhost — the
+  walkthrough came back in Hindi and passed the leak check, and the chatbot
+  refused to hand over the answer in both English and Hindi on the real URL.
 
 **Not verified:**
 
@@ -340,7 +343,6 @@ that does not.
   page.** It builds, it typechecks, the zip is valid, and the service worker's
   allowlist is in place — but nobody has pressed ⌘K on leetcode.com/problems/435
   yet, so nothing here should be read as saying it works there.
-- No deployment exists yet, so the live link above is a placeholder.
 - `sarvam-translate:v1` rate-limits under load. A handful of interface keys in
   the smaller languages kept their English after three retries; the per-language
   counts are visible by diffing `generated/*.json` against `source.ts`.
