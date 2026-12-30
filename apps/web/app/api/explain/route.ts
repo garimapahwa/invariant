@@ -281,9 +281,9 @@ function readDeadlines(input: string, answer: number): string[] {
     const late = Math.max(0, clock - due);
     worst = Math.max(worst, late);
     const done = `(${hours},${due}) takes ${count(hours, "hour")} and its deadline is hour ${due}. If you go in the given order, it finishes at hour ${clock}`;
-    return late === 0 ? `${done}, so it is not late.` : `${done}, so it is late by ${late}.`;
+    return late === 0 ? `${done}, so it is not late.` : `${done}, so it is late by ${count(late, "hour")}.`;
   });
-  lines.push(`The worst lateness here is ${worst}.`);
+  lines.push(`The worst lateness here is ${count(worst, "hour")}.`);
   return [...lines, betterOrder(worst, answer, "worst lateness")];
 }
 
