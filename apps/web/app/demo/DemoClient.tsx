@@ -170,7 +170,9 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
             </section>
 
             <section className="samples">
-              <h2 lang={htmlLang(lang)}>{t("samples.title")}</h2>
+              <h2 lang={htmlLang(lang)} dir="auto">
+                {t("samples.title")}
+              </h2>
               <p className="samples-note" lang={htmlLang(lang)} dir="auto">
                 {t("samples.note")}
               </p>

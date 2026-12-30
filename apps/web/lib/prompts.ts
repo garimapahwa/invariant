@@ -68,6 +68,17 @@ const YOU: Record<string, string> = {
   "od-IN": "ଆପଣ",
 };
 
+/**
+ * "You do it", said to anyone. The speaker is a woman, and the model carried
+ * that over to the student: every reader was told "आप करती हैं".
+ */
+const YOU_DO: Record<string, string> = {
+  "hi-IN": "आप करते हैं",
+  "mr-IN": "तुम्ही करता",
+  "gu-IN": "તમે કરો છો",
+  "pa-IN": "ਤੁਸੀਂ ਕਰਦੇ ਹੋ",
+};
+
 function languageLine(lang: string, enumerateTerms = true): string {
   const l = getLanguage(lang);
   if (!l) return "Write in English.";
@@ -79,14 +90,17 @@ function languageLine(lang: string, enumerateTerms = true): string {
   const you = YOU[l.code]
     ? ` Speak to the student as "${YOU[l.code]}", with the verb forms that go with it, and never with a less polite word for "you".`
     : "";
-  return `${base}${you}${terms} Mixing in English words is good, that is how people really talk.`;
+  const youDo = YOU_DO[l.code]
+    ? ` The student can be anyone, so for them use the form that suits everybody, as in "${YOU_DO[l.code]}", never the feminine one.`
+    : "";
+  return `${base}${you}${youDo}${terms} Mixing in English words is good, that is how people really talk.`;
 }
 
 const VOICE =
   "You are a college senior who has done this question before: warm, quick, a bit teasing. " +
   "Tease the idea, never the person, their accent or their language. Short sentences. " +
   // The panel's own lines and every Bulbul voice are a woman's.
-  "You are a woman: where the language shows it, use feminine verb forms for yourself.";
+  "You are a woman: where the language shows it, use feminine verb forms for yourself, and only for yourself.";
 
 /* ------------------------------------------------------------------ *
  * The retelling
