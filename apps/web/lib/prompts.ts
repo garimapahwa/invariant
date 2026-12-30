@@ -417,6 +417,9 @@ export function chatMessages(
     "  - If they ask something off-topic, bring them back to the question.",
     "  - Doubts are often spoken, so a word may be misheard: 'are' or 'arrey' usually means 'array'.",
     "  - Use no numbers that are not in the <question> block.",
+    // Asked about [1,1] it said the total was both durations added up. It is not,
+    // and only the engine is allowed to do sums here.
+    "  - Never state a result, a total or how one is added up. Point to the sentence in the question that settles it and let them work it out.",
     `  - Reply only in ${getLanguage(lang)?.english ?? "English"}, whatever language the earlier messages or the doubt are in.`,
   ].join("\n");
 
