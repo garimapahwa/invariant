@@ -6,7 +6,7 @@
  * Anything that does not come back clean becomes `unclear` — never a guess.
  */
 
-import { complete, translate, SarvamError } from "@/lib/sarvam";
+import { complete, toEnglish, translate, SarvamError } from "@/lib/sarvam";
 import { ruleMessages, ruleSchema } from "@/lib/prompts";
 import { keyGuide, keysFor } from "@/lib/questions";
 import { checkLimit, visitorOf, tooMany, bad, MAX_TRANSCRIPT_CHARS } from "@/lib/guard";
@@ -41,20 +41,35 @@ export async function POST(req: Request) {
   const scoreLabel =
     (QUESTIONS as Record<string, { scoreLabel: string }>)[questionId]?.scoreLabel ?? "the answer";
 
-  const read = () =>
+  const read = (english = "") =>
     complete({
       model: SARVAM.llm.model,
-      messages: ruleMessages(transcript, keyGuide(questionId), scoreLabel),
+      messages: ruleMessages(transcript, keyGuide(questionId), scoreLabel, english),
       schema: ruleSchema(keys),
       maxTokens: 900,
       temperature: 0.1,
     });
 
+  /** The second reading, or null if it did not come back whole. */
+  const again = async (): Promise<Parsed | null> => {
+    try {
+      const english = await toEnglish(transcript, lang).catch(() => "");
+      return parse(await read(english === transcript ? "" : english));
+    } catch {
+      return null;
+    }
+  };
+
   let parsed: Parsed | null;
   try {
-    // An answer that is not whole JSON says nothing about the student's idea,
-    // so it is asked again rather than handed to them as "I did not catch that".
-    parsed = parse(await read()) ?? parse(await read());
+    parsed = parse(await read());
+    if (!runnable(parsed, keys)) {
+      // Broken JSON says nothing about the idea, and a plain "longest first" in
+      // Malayalam was once called unclear. So nobody is told "I did not catch
+      // that" until it has been read twice, the second time with it in English
+      // too. They still see the rule and say yes before anything is tested.
+      parsed = (await again()) ?? parsed;
+    }
   } catch (err) {
     const status = err instanceof SarvamError ? err.status : 502;
     return Response.json(
@@ -108,6 +123,16 @@ interface Parsed {
   key?: string | null;
   direction?: string | null;
   question?: string | null;
+}
+
+/** Something the engine can run as it stands. */
+function runnable(p: Parsed | null, keys: string[]): boolean {
+  if (p?.kind === "try_all") return true;
+  return (
+    p?.kind === "sort" &&
+    keys.includes(p.key ?? "") &&
+    (p.direction === "asc" || p.direction === "desc")
+  );
 }
 
 function parse(raw: string): Parsed | null {

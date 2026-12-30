@@ -118,14 +118,14 @@ const KEY_MEANINGS: Record<string, { item: string; keys: Record<string, string> 
   chai: {
     item: "a chai order, which takes some minutes to make",
     keys: {
-      time: "how many minutes it takes to make. asc = quickest, shortest or smallest order first, desc = longest or biggest first",
+      time: "how many minutes it takes to make. asc = quickest, shortest, smallest or least time first, desc = longest, biggest or most time first",
       arrival: "the order people turned up in. asc = first come, first served, desc = whoever came last first",
     },
   },
   deadlines: {
     item: "an assignment, which takes some hours and has a deadline",
     keys: {
-      time: "how many hours it takes. asc = shortest, smallest, quickest or easiest assignment first, desc = longest or biggest first",
+      time: "how many hours it takes. asc = shortest, smallest, quickest or easiest assignment first, desc = longest, biggest or most time first",
       deadline: "when it is due. asc = earliest or nearest deadline first, desc = latest deadline first",
       slack: "spare time, which is the deadline minus the hours it takes. asc = least spare time first, desc = most spare time first",
     },

@@ -308,6 +308,7 @@ export function ruleMessages(
   transcript: string,
   guide: { item: string; lines: string[] },
   scoreLabel: string,
+  english = "",
 ) {
   const system = [
     "You turn a student's described approach into one rule, or say honestly that you cannot.",
@@ -335,7 +336,12 @@ export function ruleMessages(
 
   return [
     { role: "system" as const, content: system },
-    { role: "user" as const, content: `<approach>\n${transcript}\n</approach>` },
+    {
+      role: "user" as const,
+      content:
+        `<approach>\n${transcript}\n</approach>` +
+        (english ? `\n<same_approach_in_english>\n${english}\n</same_approach_in_english>` : ""),
+    },
   ];
 }
 

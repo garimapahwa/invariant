@@ -256,6 +256,22 @@ export async function leaksSelectionRule(reply: string): Promise<number> {
  * Translation — used for text-only languages
  * ------------------------------------------------------------------ */
 
+/** What a student said, in English. For reading an idea a second time, never shown. */
+export async function toEnglish(input: string, from: string): Promise<string> {
+  const language = getLanguage(from);
+  if (!language || language.code === "en-IN") return input;
+  const json = await call("/translate", {
+    input: input.slice(0, SARVAM.translateColloquial.maxChars),
+    source_language_code: language.code,
+    target_language_code: "en-IN",
+    model: language.translator,
+    numerals_format: "international",
+  });
+  const out = json.translated_text;
+  if (typeof out !== "string") throw new SarvamError("translate returned nothing");
+  return out;
+}
+
 /** How a sentence ends, where it is not the Devanagari danda. */
 const FULL_STOP: Record<string, string> = { "ur-IN": "۔", "ks-IN": "۔", "sat-IN": " ᱾", "mni-IN": "꯫", "kok-IN": "." };
 
