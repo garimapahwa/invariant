@@ -12,10 +12,10 @@
  * transcripts, one rule card — or, if they disagree, both rules and a question.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SARVAM, getLanguage, htmlLang, LANGUAGES } from "@invariant/config";
 import type { Rule } from "@invariant/engine";
-import { keepPairs, type T } from "../strings/index";
+import { keepPairs, type StringKey, type T } from "../strings/index";
 import type { Transport } from "../types";
 import { useMic } from "../useMic";
 import { TransportError } from "../types";
@@ -54,12 +54,24 @@ export function Socho({
   const [transcript, setTranscript] = useState("");
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<StringKey | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [second, setSecond] = useState<Attempt | null>(null);
   const [secondLang, setSecondLang] = useState<string | null>(null);
 
   const activeLang = secondLang ?? lang;
+
+  // A rule is in the student's own words and stays as they said it. A question
+  // back is ours, in the old language, so it goes when the language does. What
+  // they typed is still in the box, ready to send again.
+  const langRef = useRef(lang);
+  useEffect(() => {
+    if (langRef.current === lang) return;
+    langRef.current = lang;
+    setError(null);
+    setAttempt((a) => (a?.rule.kind === "unclear" ? null : a));
+    setSecond((a) => (a?.rule.kind === "unclear" ? null : a));
+  }, [lang]);
 
   // A sample answer from the demo page: drop it in, clear any old result, and
   // let the student press the button themselves rather than running for them.
@@ -74,9 +86,10 @@ export function Socho({
 
   /** The mic is only ever asked for on a press. See useMic. */
   const mic = useMic(transport, activeLang, (text) => {
-    setTranscript(text);
+    if (secondLang) setTyped(text);
+    else setTranscript(text);
     // Saaras heard nothing. Say so, rather than leaving the panel unchanged.
-    if (!text.trim()) setError(t("socho.unclear"));
+    if (!text.trim()) setError("socho.unclear");
   });
   const recording = mic.state === "recording";
   const waiting = busy || mic.state === "working";
@@ -88,11 +101,15 @@ export function Socho({
       setBusy(true);
       setError(null);
       try {
-        const { rule, readback } = await transport.toRule({
-          transcript: text,
-          questionId: engineId,
-          lang: activeLang,
-        });
+        const read = (at: string) =>
+          transport.toRule({ transcript: text, questionId: engineId, lang: at });
+        let at = activeLang;
+        let { rule, readback } = await read(at);
+        // Asked something back in a language they have since left.
+        if (rule.kind === "unclear" && !secondLang && langRef.current !== at) {
+          at = langRef.current;
+          ({ rule, readback } = await read(at));
+        }
 
         let noul: number | null = null;
         if (rule.kind === "sort" || rule.kind === "try_all") {
@@ -104,20 +121,20 @@ export function Socho({
           }
         }
 
-        const a: Attempt = { lang: activeLang, transcript: text, rule, readback, noul };
+        const a: Attempt = { lang: at, transcript: text, rule, readback, noul };
         if (secondLang) setSecond(a);
         else setAttempt(a);
       } catch (err) {
         setError(
           err instanceof TransportError && err.code === "rate_limit"
-            ? t("error.rateLimit")
-            : t("error.sarvam"),
+            ? "error.rateLimit"
+            : "error.sarvam",
         );
       } finally {
         setBusy(false);
       }
     },
-    [activeLang, engineId, secondLang, t, transport],
+    [activeLang, engineId, secondLang, transport],
   );
 
   const current = second ?? attempt;
@@ -132,28 +149,32 @@ export function Socho({
     setTyped("");
   };
 
+  const holdToSpeak = (
+    <button
+      type="button"
+      className="inv-btn inv-mic"
+      data-recording={recording ? "true" : "false"}
+      disabled={waiting}
+      onPointerDown={() => {
+        setError(null);
+        void mic.start();
+      }}
+      onPointerUp={mic.stop}
+      onPointerLeave={mic.stop}
+      onPointerCancel={mic.stop}
+    >
+      {recording ? t("socho.release") : waiting ? t("socho.thinking") : t("socho.hold")}
+    </button>
+  );
+
   return (
     <div>
       <p className="inv-lead">{t("socho.lead")}</p>
-      {(mic.error || error) && <div className="inv-error">{mic.error ? t(mic.error) : error}</div>}
+      {(mic.error || error) && <div className="inv-error">{t(mic.error ?? error ?? "error.sarvam")}</div>}
 
       {!current && (
         <>
-          <button
-            type="button"
-            className="inv-btn inv-mic"
-            data-recording={recording ? "true" : "false"}
-            disabled={waiting}
-            onPointerDown={() => {
-              setError(null);
-              void mic.start();
-            }}
-            onPointerUp={mic.stop}
-            onPointerLeave={mic.stop}
-            onPointerCancel={mic.stop}
-          >
-            {recording ? t("socho.release") : waiting ? t("socho.thinking") : t("socho.hold")}
-          </button>
+          {holdToSpeak}
 
           {transcript && (
             <div style={{ marginTop: 14 }}>
@@ -308,10 +329,14 @@ export function Socho({
       {secondLang && !second && (
         <div className="inv-card" style={{ marginTop: 12 }}>
           <div className="inv-transcript-tag">{getLanguage(secondLang)?.endonym}</div>
+          {holdToSpeak}
+          <p className="inv-lead" style={{ margin: "12px 0 6px" }}>
+            {t("socho.type")}
+          </p>
           <textarea
             className="inv-textarea"
             value={typed}
-            lang={secondLang}
+            lang={htmlLang(secondLang)}
             dir={getLanguage(secondLang)?.dir ?? "ltr"}
             placeholder={t("socho.typePlaceholder")}
             onChange={(e) => setTyped(e.target.value)}

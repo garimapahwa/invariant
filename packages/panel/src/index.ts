@@ -14,6 +14,7 @@ export { Parkho } from "./components/Parkho";
 export { Chat } from "./components/Chat";
 export { useVoice, type Voice, type VoiceState } from "./useVoice";
 export { useStoredLang } from "./useStoredLang";
+export { usePickLanguage } from "./usePickLanguage";
 export { useMic, type Mic, type MicState } from "./useMic";
 export { PANEL_CSS } from "./styles";
 export {

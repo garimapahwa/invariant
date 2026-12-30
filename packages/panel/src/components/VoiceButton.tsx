@@ -169,7 +169,6 @@ export function LanguagePicker({
         ref={ref}
       >
         <h2>{t("lang.choose")}</h2>
-        <p className="inv-picker-note">{t("chat.oneHint")}</p>
 
         <p className="inv-picker-group">{t("lang.speaks")}</p>
         <div className="inv-picker-grid">

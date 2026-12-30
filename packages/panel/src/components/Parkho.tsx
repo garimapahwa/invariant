@@ -11,6 +11,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getQuestion, testRule, type Rule, type RuleReport, type Trace } from "@invariant/engine";
 import { keepPairs, type T } from "../strings/index";
+import { noteText, scoreText } from "../engineText";
 
 /** An item the engine models as a span of time, so it can be drawn. */
 function spanOf(item: unknown): { start: number; end: number } | null {
@@ -34,17 +35,18 @@ function Steps({
   scoreLabel,
   playTo,
   span,
+  t,
 }: {
   trace: Trace;
   scoreLabel: string;
   playTo: number;
   span: { min: number; max: number } | null;
+  t: T;
 }) {
   const shown = trace.steps.slice(0, playTo);
   const done = playTo >= trace.steps.length;
 
-  // Drawn left to right in every language: it is a timeline, and its notes
-  // come from the engine in English.
+  // Drawn left to right in every language, because it is a timeline.
   return (
     <div dir="ltr">
       {span
@@ -60,7 +62,7 @@ function Steps({
                   className="inv-block"
                   data-kept={s.kept ? "true" : "false"}
                   style={{ left: `${left}%`, width: `${Math.max(w, 11)}%` }}
-                  title={s.note}
+                  title={noteText(s.note, t)}
                 >
                   {s.itemLabel}
                 </div>
@@ -69,7 +71,7 @@ function Steps({
           })
         : shown.map((s) => (
             <div className="inv-stepline" key={s.index}>
-              <b>{s.itemLabel}</b> — {s.note}
+              <b>{s.itemLabel}</b> → <span dir="auto">{keepPairs(noteText(s.note, t))}</span>
             </div>
           ))}
 
@@ -83,7 +85,7 @@ function Steps({
       {done && (
         <div className="inv-score">
           <b>{trace.score}</b>
-          <span>{scoreLabel}</span>
+          <span dir="auto">{scoreText(scoreLabel, t)}</span>
         </div>
       )}
     </div>
@@ -206,6 +208,7 @@ export function Parkho({
                 scoreLabel={q.scoreLabel}
                 playTo={playTo}
                 span={span}
+                t={t}
               />
             </div>
             <div className="inv-race-col" data-side="best">
@@ -215,6 +218,7 @@ export function Parkho({
                 scoreLabel={q.scoreLabel}
                 playTo={playTo}
                 span={span}
+                t={t}
               />
             </div>
           </div>
@@ -234,7 +238,7 @@ export function Parkho({
       {report.status === "slow_but_works" && (
         <div className="inv-verdict inv-verdict-slow" role="status">
           <h3>{t("parkho.slow")}</h3>
-          <p dir="auto">{report.costNote}</p>
+          <p dir="auto">{noteText(report.costNote ?? "", t)}</p>
         </div>
       )}
 

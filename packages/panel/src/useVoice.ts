@@ -46,6 +46,8 @@ export interface Voice {
   stop(): void;
   slower(): void;
   faster(): void;
+  /** Wake the sound up. Call it inside a tap: Safari only allows it there. */
+  unlock(): void;
 }
 
 const MIN_PACE = 0.6;
@@ -73,6 +75,8 @@ export function useVoice(
   const runRef = useRef(0);
   const paceRef = useRef(1);
   const variantRef = useRef(0);
+  /** Which language and question the sentences on screen belong to. */
+  const haveRef = useRef("");
 
   paceRef.current = pace;
 
@@ -85,6 +89,11 @@ export function useVoice(
     }
     return ctxRef.current;
   }, []);
+
+  const unlock = useCallback(() => {
+    const ctx = getCtx();
+    if (ctx.state !== "running") void ctx.resume().catch(() => undefined);
+  }, [getCtx]);
 
   const killSource = useCallback(() => {
     const s = sourceRef.current;
@@ -122,6 +131,8 @@ export function useVoice(
     setSentences([]);
     setWalkthrough([]);
     setFollowUps([]);
+    setError(null);
+    haveRef.current = "";
     cacheRef.current.clear();
   }, [lang, questionText, stop]);
 
@@ -151,7 +162,18 @@ export function useVoice(
   const playFrom = useCallback(
     async (list: string[], from: number, run: number) => {
       const ctx = getCtx();
-      if (ctx.state === "suspended") await ctx.resume();
+      if (ctx.state !== "running") {
+        // A phone that will not allow sound yet never settles this promise, and
+        // the button would say "reading it out" for ever. Give it a second,
+        // then leave the words on screen with Replay under them.
+        const waited = new Promise<void>((r) => setTimeout(r, 1000));
+        await Promise.race([ctx.resume().catch(() => undefined), waited]);
+        if (run !== runRef.current) return;
+        if ((ctx.state as string) !== "running") {
+          setState("idle");
+          return;
+        }
+      }
 
       // Warm the first one, then keep one in flight ahead of the voice.
       let nextPromise: Promise<string | null> | null = list[from]
@@ -225,7 +247,9 @@ export function useVoice(
 
       if (variant !== undefined) variantRef.current = variant;
 
-      let list = sentences;
+      // Never the last language's sentences read out in this one's voice.
+      const key = `${lang}|${questionText}`;
+      let list = haveRef.current === key ? sentences : [];
       // A new variant means a different story, so the old sentences go.
       if (list.length === 0 || variant !== undefined) {
         try {
@@ -237,6 +261,7 @@ export function useVoice(
           if (run !== runRef.current) return;
           list = res.sentences.filter((s) => s.trim().length > 0);
           setSentences(list);
+          haveRef.current = key;
           setWalkthrough(res.walkthrough ?? []);
           setFollowUps(res.followUps ?? []);
           cacheRef.current.clear();
@@ -322,5 +347,6 @@ export function useVoice(
     stop,
     slower,
     faster,
+    unlock,
   };
 }

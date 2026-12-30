@@ -38,6 +38,7 @@ export function Panel({
   showNotAffiliated,
   prefill,
   chatPrefill,
+  onTab,
   theme = "light",
 }: PanelProps & { voice: Voice; theme?: "dark" | "light" }) {
   const t = makeT(lang);
@@ -49,6 +50,8 @@ export function Panel({
 
   const canTest = question.engineId !== null;
   const language = getLanguage(lang);
+
+  useEffect(() => onTab?.(tab), [onTab, tab]);
 
   // A sample answer picked on the demo page lands in Socho, ready to run.
   useEffect(() => {
@@ -128,6 +131,7 @@ export function Panel({
               engineId={question.engineId as string}
               onExplainDifferently={() => {
                 setTab("samjho");
+                voice.unlock();
                 void voice.start(Date.now() % 1000);
               }}
               t={t}

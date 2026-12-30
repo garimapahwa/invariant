@@ -17,6 +17,7 @@ import {
   Panel,
   VoiceButton,
   makeT,
+  usePickLanguage,
   useStoredLang,
   useVoice,
 } from "@invariant/panel";
@@ -60,7 +61,14 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
 
   const transport = useMemo(() => createWebTransport(question.id), [question.id]);
   const voice = useVoice(transport, question.text, lang);
+  const { pick, explain, onTab } = usePickLanguage(lang, setLang, voice);
   const t = makeT(lang);
+
+  /** On a phone the answer is on the other side, so go there with it. */
+  const choose = (code: string) => {
+    pick(code);
+    setMobile("speak");
+  };
 
   const samples = SAMPLES[question.id] ?? [];
 
@@ -126,9 +134,9 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
                   busy={voice.state === "loading"}
                   onSpeak={() => {
                     setMobile("speak");
-                    void voice.start();
+                    explain();
                   }}
-                  onPick={(code) => setLang(code)}
+                  onPick={choose}
                   onPickLanguage={() => setPicking(true)}
                   t={t}
                 />
@@ -162,10 +170,9 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
             </section>
 
             <section className="samples">
-              <h2>No microphone? Pick an approach</h2>
-              <p className="samples-note">
-                Each is something a student might actually say. Tap one and it goes into the panel,
-                ready to run.
+              <h2 lang={htmlLang(lang)}>{t("samples.title")}</h2>
+              <p className="samples-note" lang={htmlLang(lang)} dir="auto">
+                {t("samples.note")}
               </p>
               {samples.map((s, i) => (
                 <button
@@ -199,6 +206,7 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
             onLangChange={setLang}
             voice={voice}
             prefill={prefill}
+            onTab={onTab}
           />
         </aside>
       </div>
@@ -208,7 +216,7 @@ export function DemoClient({ question }: { question: DemoQuestion }) {
           <LanguagePicker
             lang={lang}
             onPick={(code) => {
-              setLang(code);
+              choose(code);
               setPicking(false);
             }}
             onClose={() => setPicking(false)}

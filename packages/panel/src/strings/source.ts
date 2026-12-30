@@ -115,6 +115,22 @@ export const SOURCE = {
   "samjho.followUps": "You could ask next",
   "chat.followUps": "Ask next",
 
+  // --- the engine's figures, in words ---
+  "score.bookings": "bookings kept",
+  "score.chai": "total waiting time",
+  "score.deadlines": "worst lateness",
+  "note.first": "served first, waited 0",
+  "note.waited": "waited {n}",
+  "note.onTime": "done at {at}, due {due}, on time",
+  "note.late": "done at {at}, due {due}, late by {n}",
+  "note.kept": "kept",
+  "note.skipped": "skipped, clashes with {x}",
+  "note.cost": "With only {n} of them there are already {m} ways to check.",
+
+  // --- sample ideas on the demo page ---
+  "samples.title": "No microphone? Pick an idea",
+  "samples.note": "Each is something a student might really say. Tap one and it goes into the panel.",
+
   // --- extension ---
   "ext.cantTest": "I cannot test ideas on this question yet.",
   "ext.demoLink": "Try it on our own question instead",

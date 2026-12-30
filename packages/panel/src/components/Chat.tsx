@@ -14,7 +14,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getLanguage, htmlLang } from "@invariant/config";
-import { keepPairs, type T } from "../strings/index";
+import { keepPairs, type StringKey, type T } from "../strings/index";
 import type { Transport } from "../types";
 import { TransportError } from "../types";
 
@@ -41,7 +41,7 @@ export function Chat({
   const [history, setHistory] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<StringKey | null>(null);
   const [followUps, setFollowUps] = useState<string[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
   const dir = getLanguage(lang)?.dir ?? "ltr";
@@ -50,6 +50,9 @@ export function Chat({
   // prefill that arrives while a reply is in flight still sees the real thread.
   const historyRef = useRef<Msg[]>([]);
   historyRef.current = history;
+
+  const langRef = useRef(lang);
+  langRef.current = lang;
 
   const busyRef = useRef(false);
   busyRef.current = busy;
@@ -67,17 +70,30 @@ export function Chat({
     busyRef.current = true;
 
     try {
-      // Only this language's part of the thread goes along. Sent the Tamil
-      // before a Hindi question, the model answers the Hindi one in Tamil.
-      const thread = before.filter((m) => m.lang === lang).map(({ role, content }) => ({ role, content }));
-      const res = await transport.chat({ questionText, lang, history: thread, message: text });
-      setHistory((h) => [...h, { role: "assistant", content: res.reply, lang }]);
-      setFollowUps(res.followUps ?? []);
+      const askIn = (at: string) => {
+        // Only this language's part of the thread goes along. Sent the Tamil
+        // before a Hindi question, the model answers the Hindi one in Tamil.
+        const thread = before.filter((m) => m.lang === at).map(({ role, content }) => ({ role, content }));
+        return transport.chat({ questionText, lang: at, history: thread, message: text });
+      };
+      let at = lang;
+      let res = await askIn(at);
+      // Switched language while it was thinking: they want it in the new one.
+      if (langRef.current !== at) {
+        at = langRef.current;
+        res = await askIn(at);
+      }
+      setHistory([
+        ...before,
+        { role: "user", content: text, lang: at },
+        { role: "assistant", content: res.reply, lang: at },
+      ]);
+      if (langRef.current === at) setFollowUps(res.followUps ?? []);
     } catch (err) {
       setError(
         err instanceof TransportError && err.code === "rate_limit"
-          ? t("error.rateLimit")
-          : t("error.sarvam"),
+          ? "error.rateLimit"
+          : "error.sarvam",
       );
     } finally {
       setBusy(false);
@@ -105,7 +121,7 @@ export function Chat({
   return (
     <div>
       <p className="inv-lead">{t("chat.oneHint")}</p>
-      {error && <div className="inv-error">{error}</div>}
+      {error && <div className="inv-error">{t(error)}</div>}
 
       <div className="inv-chat">
         {history.map((m, i) => (

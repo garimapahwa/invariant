@@ -54,7 +54,7 @@
   "parkho.input": "इनपुट",
   "parkho.yourOutput": "तव्हां जो आउटपुट",
   "parkho.wrongSub": "ग़लत जवाबु",
-  "parkho.passed": "{passed} of {total} cases passed",
+  "parkho.passed": "{total} मामिलनि मां {passed} पास थिया",
   "parkho.best": "सभ खां सुठो मुमकिन",
   "parkho.expected": "उमेदीअ वारो",
   "parkho.survived": "अञां टुटिजी न आहे।",
@@ -87,5 +87,17 @@
   "spot.close": "बंदि कयो",
   "spot.mic": "ॻाल्हाइण लाइ रुको।",
   "m.question": "सवालु",
-  "m.result": "नतीजो"
+  "m.result": "नतीजो",
+  "score.bookings": "रखियल बुकिंगूं",
+  "score.chai": "कुलु इंतज़ार जो वक़्तु",
+  "score.deadlines": "सभ खां वधीक देरि",
+  "note.first": "सभ खां पहिरीं, इंतज़ारु 0",
+  "note.waited": "इंतज़ारु {n}",
+  "note.onTime": "{at} ते पूरो, आख़िरी वक़्तु {due}, वक़्त ते",
+  "note.late": "{at} ते पूरो, आख़िरी वक़्तु {due}, {n} देरि",
+  "note.kept": "रखियल",
+  "note.skipped": "छॾियल, {x} सां टकराउ",
+  "note.cost": "सिर्फ़ {n} हुजनि तॾहिं बि {m} तरीक़ा जाचिणा पवंदा।",
+  "samples.title": "माइक न आहे? को ख़यालु चूंडियो",
+  "samples.note": "ही अहिड़ियूं ॻाल्हियूं आहिनि जेके को शागिर्दु सचु पचु चई सघे थो। हिक खे दॿायो, उहा पैनल में अची वेंदी।"
 }

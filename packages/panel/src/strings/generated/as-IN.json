@@ -54,7 +54,7 @@
   "parkho.best": "সৰ্বোত্তম সম্ভৱ",
   "parkho.wrongSub": "ভুল উত্তৰ",
   "parkho.input": "ইনপুট",
-  "parkho.passed": "{passed} of {total} cases passed",
+  "parkho.passed": "{total}টা ক্ষেত্ৰৰ ভিতৰত {passed}টা উত্তীৰ্ণ",
   "parkho.yourOutput": "আপোনাৰ আউটপুট",
   "parkho.expected": "প্ৰত্যাশিত",
   "parkho.smallest": "এইটোৱেই আটাইতকৈ সৰু কেছ যিটোৱে ইয়াক ভাঙি পেলায়।",
@@ -87,5 +87,17 @@
   "spot.placeholder": "এই প্ৰশ্নটোৰ বিষয়ে সুধিব পাৰে...",
   "chat.followUps": "প্ৰশ্ন কৰক।",
   "samjho.walkthrough": "এই বিষয়ে কেনেকৈ চিন্তা কৰিব লাগে",
-  "samjho.followUps": "আপুনি পিছত সুধিব পাৰে।"
+  "samjho.followUps": "আপুনি পিছত সুধিব পাৰে।",
+  "score.bookings": "ৰখা বুকিং",
+  "score.chai": "মুঠ অপেক্ষাৰ সময়",
+  "score.deadlines": "আটাইতকৈ বেছি পলম",
+  "note.first": "আটাইতকৈ আগতে, অপেক্ষা 0",
+  "note.waited": "অপেক্ষা {n}",
+  "note.onTime": "{at}ত শেষ, সময়সীমা {due}, সময়মতে",
+  "note.late": "{at}ত শেষ, সময়সীমা {due}, {n} পলম",
+  "note.kept": "ৰখা হ'ল",
+  "note.skipped": "বাদ দিয়া হ'ল, {x}ৰ সৈতে সংঘাত",
+  "note.cost": "মাত্ৰ {n}টা থাকিলেও {m}টা উপায় পৰীক্ষা কৰিব লাগে।",
+  "samples.title": "মাইক নাই? এটা ধাৰণা বাছক",
+  "samples.note": "এইবোৰ এজন ছাত্ৰই সঁচাকৈ ক'ব পৰা কথা। এটাত টিপক, সেইটো পেনেলত আহিব।"
 }

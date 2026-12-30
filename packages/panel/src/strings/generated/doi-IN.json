@@ -53,7 +53,7 @@
   "parkho.yourOutput": "तुंदा आउटपुट",
   "parkho.yours": "तुंदा नियम",
   "parkho.best": "सभनें शा चंगा संभव",
-  "parkho.passed": "{passed} of {total} cases passed",
+  "parkho.passed": "{total} मामलें चा {passed} पास होए",
   "parkho.expected": "अपेक्षत",
   "parkho.input": "इनपुट",
   "parkho.slow": "एह् कम्म करदा ऐ। एह् बस सुस्त होई जंदा ऐ।",
@@ -87,5 +87,17 @@
   "error.rateLimit": "बड़ी तौले मते सारे सुआल पुच्छे गे। इक मिंट रुको।",
   "m.result": "नतीजा",
   "spot.open": "इस सुआल बारै पुच्छो",
-  "spot.placeholder": "इस सुआल बारै पुच्छो…"
+  "spot.placeholder": "इस सुआल बारै पुच्छो…",
+  "score.bookings": "रक्खियां बुकिंगां",
+  "score.chai": "कुल बलगने दा समां",
+  "score.deadlines": "सभनें शा मती चिर",
+  "note.first": "सभनें शा पैह्लें, बलगना 0",
+  "note.waited": "बलगेआ {n}",
+  "note.onTime": "{at} पर पूरा, समें दी हद {due}, समें पर",
+  "note.late": "{at} पर पूरा, समें दी हद {due}, {n} चिर",
+  "note.kept": "रक्खी",
+  "note.skipped": "छोड़ी, {x} कन्नै टकराऽ",
+  "note.cost": "सिर्फ {n} होने पर बी {m} तरीके जांचने पौंदे न।",
+  "samples.title": "माइक नेईं ऐ? कोई बिचार चुनो",
+  "samples.note": "एह् ओह् गल्लां न जेह्ड़ियां कोई विद्यार्थी सच्चें गै आखी सकदा ऐ। इक गी दबाओ, ओह् पैनल च आई जाह्ग।"
 }

@@ -50,7 +50,7 @@
   "socho.unsupported": "ई एकटा नीक विचार छै। हम एखन एकरा नहि चला सकैत छी - हम ई दिखावा नहि करब जे ई किछु आओर अछि।",
   "parkho.wrongSub": "गलत उत्तर",
   "parkho.best": "सबसँ नीक संभव",
-  "parkho.passed": "{passed} of {total} cases passed",
+  "parkho.passed": "{total} मामिलामे सँ {passed} पास भेल",
   "socho.listening": "सुनि रहल छी…",
   "parkho.input": "इनपुट",
   "parkho.yourOutput": "अहाँक आउटपुट",
@@ -87,5 +87,17 @@
   "m.speak": "बाजि",
   "error.sarvam": "Sarvam एखन उत्तर नहि देलक। टाइप करब आ जाँच करब एखनो काज करैत अछि।",
   "chat.followUps": "अगिला सँ पुछू।",
-  "spot.open": "एहि प्रश्नक बारेमे पूछू"
+  "spot.open": "एहि प्रश्नक बारेमे पूछू",
+  "score.bookings": "राखल बुकिंग",
+  "score.chai": "कुल प्रतीक्षा समय",
+  "score.deadlines": "सभसँ बेसी देरी",
+  "note.first": "सभसँ पहिने, प्रतीक्षा 0",
+  "note.waited": "प्रतीक्षा {n}",
+  "note.onTime": "{at} पर पूरा, समय सीमा {due}, समय पर",
+  "note.late": "{at} पर पूरा, समय सीमा {due}, {n} देरी",
+  "note.kept": "राखल गेल",
+  "note.skipped": "छोड़ल गेल, {x} सँ टकराव",
+  "note.cost": "मात्र {n} टा रहला पर सेहो {m} टा तरीका जाँचय पड़ैत अछि।",
+  "samples.title": "माइक नहि अछि? कोनो विचार चुनू",
+  "samples.note": "ई सभ एहन बात अछि जे कोनो विद्यार्थी सचमुच कहि सकैत अछि। एकटा पर दबाउ, ओ पैनलमे आबि जाएत।"
 }

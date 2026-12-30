@@ -32,6 +32,7 @@ import {
   makeT,
   scriptOf,
   useMic,
+  usePickLanguage,
   useStoredLang,
   useVoice,
 } from "@invariant/panel";
@@ -129,6 +130,7 @@ function App() {
   }, []);
 
   const voice = useVoice(transport, question?.text ?? "", lang);
+  const { pick, explain, onTab } = usePickLanguage(lang, setLang, voice);
 
   /** Send whatever is in the bar to the doubts tab. */
   const ask = useCallback(
@@ -249,7 +251,7 @@ function App() {
   const onSpeak = () => {
     const text = ensureQuestion();
     setOpen(true);
-    if (text) void voice.start();
+    if (text) explain();
   };
 
   const micLabel =
@@ -343,7 +345,7 @@ function App() {
                       speaking={voice.state === "speaking" || voice.state === "loading"}
                       busy={voice.state === "loading"}
                       onSpeak={onSpeak}
-                      onPick={(code) => setLang(code)}
+                      onPick={pick}
                       onPickLanguage={() => setPicking(true)}
                       t={t}
                     />
@@ -360,6 +362,7 @@ function App() {
                     voice={voice}
                     demoUrl={DEMO_URL}
                     chatPrefill={asked}
+                    onTab={onTab}
                     showNotAffiliated
                   />
                 </>
@@ -374,7 +377,7 @@ function App() {
           <LanguagePicker
             lang={lang}
             onPick={(code) => {
-              setLang(code);
+              pick(code);
               setPicking(false);
             }}
             onClose={() => setPicking(false)}

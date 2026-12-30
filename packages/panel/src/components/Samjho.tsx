@@ -68,7 +68,10 @@ export function Samjho({
               </button>
             )
           )}
-          <button type="button" className="inv-btn" onClick={voice.replay}>
+          <button type="button" className="inv-btn" onClick={() => {
+              voice.unlock();
+              voice.replay();
+            }}>
             {t("voice.replay")}
           </button>
           <button
@@ -106,7 +109,10 @@ export function Samjho({
           <button
             type="button"
             className="inv-btn"
-            onClick={() => void voice.start(Date.now() % 1000)}
+            onClick={() => {
+              voice.unlock();
+              void voice.start(Date.now() % 1000);
+            }}
             disabled={voice.state === "loading"}
           >
             {t("voice.again")}

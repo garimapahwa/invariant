@@ -132,6 +132,8 @@ export interface PanelProps {
   prefill?: { text: string; lang: string; nonce: number };
   /** A question typed into the palette bar: jump to the doubts tab and ask it. */
   chatPrefill?: { text: string; nonce: number };
+  /** Told which tab is open, so the host knows what a language tap should do. */
+  onTab?(tab: TabId): void;
 }
 
 export type { Rule, RuleReport };

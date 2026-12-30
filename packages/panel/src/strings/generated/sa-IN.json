@@ -51,7 +51,7 @@
   "parkho.yours": "भवत्याः नियमः।",
   "parkho.input": "निवेशः",
   "parkho.wrongSub": "अनुचितम् उत्तरम्।",
-  "parkho.passed": "{passed} of {total} cases passed",
+  "parkho.passed": "{total} प्रकरणेषु {passed} उत्तीर्णानि",
   "parkho.yourOutput": "भवत्याः निर्गमः",
   "parkho.smallest": "एषः लघुतमः प्रकरणः यः तं भञ्जते।",
   "parkho.survivedSub": "{total} प्रकरणानि, एकमपि तं न अभञ्जत्",
@@ -87,5 +87,17 @@
   "m.result": "परिणामः",
   "error.sarvam": "Sarvam इदानीम् उत्तरं न अददात्। टङ्कणं परीक्षणं च इदानीमपि कार्यं कुरुतः।",
   "error.rateLimit": "अतिशीघ्रं बहवः प्रश्नाः पृष्टाः। एकं निमेषं प्रतीक्षताम्।",
-  "chat.followUps": "अग्रे पृच्छ।"
+  "chat.followUps": "अग्रे पृच्छ।",
+  "score.bookings": "रक्षितानि आरक्षणानि",
+  "score.chai": "सम्पूर्णः प्रतीक्षासमयः",
+  "score.deadlines": "अत्यधिकः विलम्बः",
+  "note.first": "प्रथमं, प्रतीक्षा 0",
+  "note.waited": "प्रतीक्षा {n}",
+  "note.onTime": "{at} समये समाप्तम्, समयसीमा {due}, समये एव",
+  "note.late": "{at} समये समाप्तम्, समयसीमा {due}, विलम्बः {n}",
+  "note.kept": "रक्षितम्",
+  "note.skipped": "त्यक्तम्, {x} इत्यनेन सह विरोधः",
+  "note.cost": "केवलं {n} सन्ति चेदपि {m} उपायाः परीक्षणीयाः।",
+  "samples.title": "ध्वनिग्राहकः नास्ति? एकं विचारं चिनोतु",
+  "samples.note": "एतानि वाक्यानि छात्रः वस्तुतः वदेत्। एकं नुदतु, तत् फलके आगमिष्यति।"
 }

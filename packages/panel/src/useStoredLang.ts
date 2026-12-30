@@ -14,7 +14,11 @@ const KEY = "invariant.lang";
 
 function guessFromBrowser(): string | null {
   if (typeof navigator === "undefined") return null;
-  const wanted = navigator.languages ?? [navigator.language];
+  // Most phones here list English first and the student's own language after it.
+  // Someone who has both is here for the second one.
+  const wanted = [...(navigator.languages ?? [navigator.language])].sort(
+    (a, b) => Number(/^en\b/i.test(a)) - Number(/^en\b/i.test(b)),
+  );
   for (const raw of wanted) {
     if (!raw) continue;
     const exact = getLanguage(raw);

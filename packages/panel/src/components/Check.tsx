@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { checkExample, type QuestionId } from "@invariant/engine";
 import type { T } from "../strings/index";
+import { scoreText } from "../engineText";
 
 export function Check({
   engineId,
@@ -40,7 +41,7 @@ export function Check({
           <dd><bdi dir="ltr">{example.input}</bdi></dd>
         </dl>
         <p style={{ margin: "10px 0 0", fontSize: 14 }}>
-          {t("check.asks")} <span style={{ color: "var(--text-dim)" }}>({example.asksFor})</span>
+          {t("check.asks")} <span style={{ color: "var(--text-dim)" }}>({scoreText(example.asksFor, t)})</span>
         </p>
       </div>
 

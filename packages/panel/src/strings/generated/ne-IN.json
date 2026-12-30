@@ -50,7 +50,7 @@
   "parkho.wrongSub": "गलत उत्तर",
   "parkho.yours": "तपाईंको नियम",
   "parkho.input": "इनपुट",
-  "parkho.passed": "{passed} of {total} cases passed",
+  "parkho.passed": "{total} मध्ये {passed} केस पास भए",
   "socho.typePlaceholder": "सबैभन्दा छोटो बुकिङ पहिले लिने…",
   "parkho.yourOutput": "तपाईंको आउटपुट",
   "parkho.expected": "अपेक्षित",
@@ -87,5 +87,17 @@
   "spot.mic": "बोल्नको लागि रोक्नुहोस्।",
   "samjho.walkthrough": "यसको बारेमा कसरी सोच्ने",
   "chat.followUps": "अर्को सोध्नुहोस्",
-  "samjho.followUps": "तपाईं अर्को सोध्न सक्नुहुन्छ।"
+  "samjho.followUps": "तपाईं अर्को सोध्न सक्नुहुन्छ।",
+  "score.bookings": "राखिएका बुकिङ",
+  "score.chai": "कुल पर्खाइ समय",
+  "score.deadlines": "सबैभन्दा धेरै ढिलाइ",
+  "note.first": "सबैभन्दा पहिले, पर्खाइ 0",
+  "note.waited": "पर्खाइ {n}",
+  "note.onTime": "{at} मा सकियो, समयसीमा {due}, समयमै",
+  "note.late": "{at} मा सकियो, समयसीमा {due}, {n} ढिलो",
+  "note.kept": "राखियो",
+  "note.skipped": "छोडियो, {x} सँग बाझ्यो",
+  "note.cost": "{n} वटा मात्र हुँदा पनि {m} तरिका जाँच्नुपर्छ।",
+  "samples.title": "माइक छैन? एउटा विचार छान्नुहोस्",
+  "samples.note": "यी विद्यार्थीले साँच्चै भन्न सक्ने कुरा हुन्। एउटामा थिच्नुहोस्, त्यो प्यानलमा आउँछ।"
 }

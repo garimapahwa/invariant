@@ -53,7 +53,7 @@
   "parkho.best": "सगळ्यांत बरें शक्य",
   "parkho.lead": "दरेका प्रकरणांत तुजो नेम चलोवप.",
   "parkho.wrongSub": "चुकीचें जाप",
-  "parkho.passed": "{passed} of {total} cases passed",
+  "parkho.passed": "{total} प्रकरणां मदलीं {passed} पास जालीं",
   "parkho.input": "इनपुट",
   "parkho.survivedNote": "तो पुरावो न्हय. ताचो अर्थ फकत आमकां अजून मेरेन केस मेळूंक ना.",
   "parkho.expected": "अपेक्षीत",
@@ -87,5 +87,17 @@
   "spot.listening": "आयकतां... धाडपाक सोडटा.",
   "chat.followUps": "फुडें विचार.",
   "samjho.walkthrough": "हाचे विशीं कशें विचार करचें",
-  "samjho.followUps": "तुमी फुडें विचारूंक शकतात."
+  "samjho.followUps": "तुमी फुडें विचारूंक शकतात.",
+  "score.bookings": "दवरिल्लीं बुकिंगां",
+  "score.chai": "एकूण वाट पळोवपाचो वेळ",
+  "score.deadlines": "सगळ्यांत चड कळाव",
+  "note.first": "सगळ्यांत पयलीं, वाट 0",
+  "note.waited": "वाट {n}",
+  "note.onTime": "{at} चेर सोंपलें, मुदत {due}, वेळार",
+  "note.late": "{at} चेर सोंपलें, मुदत {due}, {n} कळाव",
+  "note.kept": "दवरलें",
+  "note.skipped": "सोडलें, {x} कडेन आदळटा",
+  "note.cost": "फकत {n} आसले तरी {m} तरी तपासच्यो पडटात.",
+  "samples.title": "मायक ना? एक कल्पना वेंचून काड",
+  "samples.note": "ह्यो गजाली विद्यार्थी खरेंच सांगूं येता. एकाचेर दाम, ती पॅनलांत येतली."
 }
