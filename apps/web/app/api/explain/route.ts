@@ -27,7 +27,7 @@ import {
 import { getDemoQuestion, DEMO_QUESTIONS, type DemoQuestion } from "@/lib/questions";
 import { checkLimit, visitorOf, tooMany, bad, MAX_QUESTION_CHARS } from "@/lib/guard";
 import { givesItAway } from "@/lib/leaks";
-import { inOwnScript, isEnglish } from "@/lib/script";
+import { hasEnglishStretch, inOwnScript, isEnglish } from "@/lib/script";
 import { SARVAM, getLanguage, LIMITS } from "@invariant/config";
 
 export const runtime = "nodejs";
@@ -174,7 +174,8 @@ async function retellFor(q: DemoQuestion, questionText: string, lang: string, va
   const direct = await retell(q, questionText, lang, variant);
   if (lang === "en-IN" || direct.length === 0) return direct;
 
-  if (inOwnScript(direct.join(" "), lang)) {
+  const mixed = direct.some((x) => !isEnglish(x) && hasEnglishStretch(x));
+  if (!mixed && inOwnScript(direct.join(" "), lang)) {
     return Promise.all(direct.map((x) => (isEnglish(x) ? carryOver(x, lang) : x)));
   }
 
@@ -256,8 +257,8 @@ function readChai(input: string, answer: number): string[] {
     total += waited;
     clock += minutes;
     return waited === 0
-      ? `Take them as they came. The order that needs ${count(minutes, "minute")} starts right away, so that person waits 0 minutes.`
-      : `Then the order that needs ${count(minutes, "minute")} starts after ${count(waited, "minute")}, so that person waits ${count(waited, "minute")}.`;
+      ? `Take them as they came. The order that needs ${count(minutes, "minute")} starts right away, and that customer waits 0 minutes.`
+      : `Then the order that needs ${count(minutes, "minute")} starts after ${count(waited, "minute")}. That customer waits ${count(waited, "minute")}.`;
   });
   lines.push(`All the waiting added up is ${count(total, "minute")}.`);
   return [...lines, betterOrder(total, answer, "total waiting time")];
@@ -283,7 +284,7 @@ function readDeadlines(input: string, answer: number): string[] {
 /** Says that a better order exists, never which one: that is for the student. */
 function betterOrder(got: number, answer: number, what: string): string {
   return got > answer
-    ? `The answer is ${answer}, so some other order gives a smaller ${what}. Finding that order is your job.`
+    ? `The answer is ${answer}, which means a different sequence gives a smaller ${what}. Finding that sequence is your job.`
     : `The answer ${answer} is the smallest possible ${what}.`;
 }
 

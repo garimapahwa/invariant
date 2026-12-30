@@ -50,3 +50,15 @@ export function isEnglish(text: string): boolean {
   if (words.length < 3 || !inEnglishLetters(text)) return false;
   return words.filter((w) => ENGLISH.has(w)).length / words.length >= 0.2;
 }
+
+/**
+ * A stretch of plain English left inside a sentence in another language.
+ *
+ * Single English words are how students talk ("deadline", "worst lateness").
+ * Five in a row with "of", "the" or "is" among them is the question's own
+ * English copied across, which is the part the student could not read.
+ */
+export function hasEnglishStretch(text: string): boolean {
+  const runs = text.match(/[A-Za-z']+(?:[ ,]+[A-Za-z']+){4,}/g) ?? [];
+  return runs.some((run) => (run.toLowerCase().match(/[a-z']+/g) ?? []).filter((w) => ENGLISH.has(w)).length >= 2);
+}
