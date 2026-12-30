@@ -98,6 +98,48 @@ export function getDemoQuestion(id: string): DemoQuestion | undefined {
 }
 
 /** The keys a question's rules may sort on, for the rule prompt's schema. */
+/**
+ * What each key means, for the model that reads a student's idea.
+ *
+ * Given only the names, "do the smallest assignment first" matched none of
+ * `time, deadline, slack`, and our own sample idea came back as one we cannot
+ * run. The engine keeps the keys; this only says them in words.
+ */
+const KEY_MEANINGS: Record<string, { item: string; keys: Record<string, string> }> = {
+  bookings: {
+    item: "a booking of the ground, with a start time and an end time",
+    keys: {
+      duration: "how long the booking is. asc = shortest or smallest booking first, desc = longest or biggest first",
+      start: "when it starts. asc = the one that starts earliest first, desc = the one that starts last first",
+      end: "when it ends. asc = the one that finishes earliest first, desc = the one that finishes last first",
+      clashes: "how many other bookings it clashes with. asc = fewest clashes first, desc = most clashes first",
+    },
+  },
+  chai: {
+    item: "a chai order, which takes some minutes to make",
+    keys: {
+      time: "how many minutes it takes to make. asc = quickest, shortest or smallest order first, desc = longest or biggest first",
+      arrival: "the order people turned up in. asc = first come, first served, desc = whoever came last first",
+    },
+  },
+  deadlines: {
+    item: "an assignment, which takes some hours and has a deadline",
+    keys: {
+      time: "how many hours it takes. asc = shortest, smallest, quickest or easiest assignment first, desc = longest or biggest first",
+      deadline: "when it is due. asc = earliest or nearest deadline first, desc = latest deadline first",
+      slack: "spare time, which is the deadline minus the hours it takes. asc = least spare time first, desc = most spare time first",
+    },
+  },
+};
+
+export function keyGuide(id: string): { item: string; lines: string[] } {
+  const known = KEY_MEANINGS[id];
+  return {
+    item: known?.item ?? "an item in the question",
+    lines: keysFor(id).map((k) => `${k}: ${known?.keys[k] ?? k}`),
+  };
+}
+
 export function keysFor(id: string): string[] {
   const q = (QUESTIONS as Record<string, { keys: readonly { id: string }[] }>)[id];
   return q ? q.keys.map((k) => k.id) : [];

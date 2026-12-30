@@ -304,18 +304,28 @@ export const FOLLOWUP_SCHEMA = {
  * Approach to rule
  * ------------------------------------------------------------------ */
 
-export function ruleMessages(transcript: string, keys: string[], lang: string, scoreLabel: string) {
+export function ruleMessages(
+  transcript: string,
+  guide: { item: string; lines: string[] },
+  lang: string,
+  scoreLabel: string,
+) {
   const system = [
     "You turn a student's described approach into one rule, or say honestly that you cannot.",
     DATA_RULE,
     "",
+    `Each item is ${guide.item}.`,
+    "",
     "The rule is one of:",
-    `  sort     — they want to go through the items in some order. Pick the key from: ${keys.join(", ")}. direction is asc (smallest first) or desc (largest first).`,
+    "  sort     — they want to go through the items in some order. Pick the key and the direction from this list:",
+    ...guide.lines.map((line) => `      ${line}`),
     "  try_all  — they want to check every possibility and take the best.",
     "  unclear  — you cannot tell which key or direction they meant. Put the one question you would ask in `question`.",
     "  unsupported — a real, different idea that is none of the above. Do not squeeze it into a sort.",
     "",
-    "Never guess. If they said 'shortest' but there are two things that could be shortest, that is unclear, not a guess.",
+    "They may write in any Indian language, in its own script or in English letters, and mix English in.",
+    "Go by what they mean: calling an item small, short, quick or easy is about how long it takes.",
+    "Never guess. If two of the keys fit what they said equally well, that is unclear.",
     "`key` and `direction` must be null unless kind is sort.",
     "",
     "Write `question` in the student's language, the same as 'readback'.",

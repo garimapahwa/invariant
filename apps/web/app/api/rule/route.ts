@@ -8,7 +8,7 @@
 
 import { complete, translate, SarvamError } from "@/lib/sarvam";
 import { ruleMessages, ruleSchema } from "@/lib/prompts";
-import { keysFor } from "@/lib/questions";
+import { keyGuide, keysFor } from "@/lib/questions";
 import { checkLimit, visitorOf, tooMany, bad, MAX_TRANSCRIPT_CHARS } from "@/lib/guard";
 import { isEnglish } from "@/lib/script";
 import { SARVAM, getLanguage } from "@invariant/config";
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   try {
     raw = await complete({
       model: SARVAM.llm.model,
-      messages: ruleMessages(transcript, keys, lang, scoreLabel),
+      messages: ruleMessages(transcript, keyGuide(questionId), lang, scoreLabel),
       schema: ruleSchema(keys),
       // Generous, because a readback that runs long truncates the JSON and
       // then there is no rule at all — only half of one.

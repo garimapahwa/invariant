@@ -283,7 +283,7 @@ export function Socho({
             </div>
           )}
 
-          <div className="inv-btn-row">
+          <div className="inv-btn-row" style={{ marginTop: 12 }}>
             {(current.rule.kind === "sort" || current.rule.kind === "try_all") && (
               <button
                 type="button"
