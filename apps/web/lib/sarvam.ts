@@ -255,7 +255,11 @@ export async function leaksSelectionRule(reply: string): Promise<number> {
  * Translation — used for text-only languages
  * ------------------------------------------------------------------ */
 
-export async function translate(input: string, target: string): Promise<string> {
+export async function translate(
+  input: string,
+  target: string,
+  mode: string = SARVAM.translateColloquial.mode,
+): Promise<string> {
   const language = getLanguage(target);
   if (!language) throw new SarvamError(`unknown language ${target}`, 400);
   if (language.code === "en-IN") return input;
@@ -269,7 +273,7 @@ export async function translate(input: string, target: string): Promise<string> 
     target_language_code: language.code,
     model: language.translator,
     numerals_format: "international",
-    ...(useMayura ? { mode: SARVAM.translateColloquial.mode } : {}),
+    ...(useMayura ? { mode } : {}),
   });
 
   const out = json.translated_text as string | undefined;

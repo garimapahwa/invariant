@@ -51,6 +51,23 @@ const SAFE_TERMS = KEEP_IN_ENGLISH.filter(
   (w) => !["sort", "greedy", "slack"].includes(w),
 );
 
+/**
+ * The polite everyday "you", the one the panel itself uses. Left to choose, the
+ * senior-student voice drops to তুই, તું or ਤੂੰ, which from a stranger is rude.
+ */
+const YOU: Record<string, string> = {
+  "hi-IN": "आप",
+  "bn-IN": "আপনি",
+  "ta-IN": "நீங்க",
+  "te-IN": "మీరు",
+  "kn-IN": "ನೀವು",
+  "ml-IN": "നിങ്ങൾ",
+  "mr-IN": "तुम्ही",
+  "gu-IN": "તમે",
+  "pa-IN": "ਤੁਸੀਂ",
+  "od-IN": "ଆପଣ",
+};
+
 function languageLine(lang: string, enumerateTerms = true): string {
   const l = getLanguage(lang);
   if (!l) return "Write in English.";
@@ -59,7 +76,10 @@ function languageLine(lang: string, enumerateTerms = true): string {
   const terms = enumerateTerms
     ? ` Keep these words in English, written in Latin script: ${SAFE_TERMS.join(", ")}.`
     : " Technical words that appear in the question stay in English, in Latin script.";
-  return `${base}${terms} Mixing in English words is good, that is how people really talk.`;
+  const you = YOU[l.code]
+    ? ` Speak to the student as "${YOU[l.code]}", with the verb forms that go with it, and never with a less polite word for "you".`
+    : "";
+  return `${base}${you}${terms} Mixing in English words is good, that is how people really talk.`;
 }
 
 const VOICE =

@@ -59,6 +59,46 @@ async function carryOver(line: string, lang: string): Promise<string> {
   }
 }
 
+/** The figures in a line: whole pairs like [0,3], then the numbers on their own. */
+function figures(line: string): { pairs: string[]; numbers: string[] } {
+  const tight = line.replace(/([[(,])\s+|\s+(?=[\]),])/g, "$1");
+  const pairs = tight.match(/[[(]\d+,\d+[\])]/g) ?? [];
+  return { pairs, numbers: tight.replace(/[[(]\d+,\d+[\])]/g, " ").match(/\d+/g) ?? [] };
+}
+
+const hasAll = (want: string[], got: string[]): boolean => {
+  const left = [...got];
+  return want.every((w) => {
+    const at = left.indexOf(w);
+    if (at < 0) return false;
+    left.splice(at, 1);
+    return true;
+  });
+};
+
+/**
+ * One step of the worked example, in the student's language.
+ *
+ * The figures are the whole point of a step, and the colloquial translation now
+ * and then drops one: "[0,3] ends at 3" once came back in Tamil without the
+ * [0,3]. So check they all arrived, ask again in the plainer mode if not, and
+ * show the English step before showing a wrong one.
+ */
+async function carryStep(line: string, lang: string): Promise<string> {
+  if (lang === "en-IN") return line;
+  const want = figures(line);
+  for (const mode of [undefined, "formal"]) {
+    try {
+      const out = await translate(line, lang, mode);
+      const got = figures(out);
+      if (hasAll(want.pairs, got.pairs) && hasAll(want.numbers, got.numbers)) return out;
+    } catch {
+      // The next mode, or the English line.
+    }
+  }
+  return line;
+}
+
 /**
  * The retelling.
  *
@@ -196,7 +236,7 @@ function readBookings(input: string): string[] {
       const from = Math.max(a[0], b[0]);
       const to = Math.min(a[1], b[1]);
       if (from < to) lines.push(`${A} and ${B} both want the ground from ${from} to ${to}, so they clash.`);
-      else if (from === to) lines.push(`${A} ends at ${from}, exactly when ${B} starts. Touching is fine, so they do not clash.`);
+      else if (from === to) lines.push(`${A} ends at ${from} and ${B} starts at ${from}. They only touch, so they do not clash.`);
     }
   }
   return lines;
@@ -341,7 +381,7 @@ export async function POST(req: Request) {
     // always carried over — translate() returns its input unchanged for en-IN.
     const [s, w, f] = await Promise.all([
       language.voice ? sentences : Promise.all(sentences.map((x) => translate(x, lang))),
-      Promise.all(walkthrough.map((x) => translate(x, lang))),
+      Promise.all(walkthrough.map((x) => carryStep(x, lang))),
       Promise.all(followUps.map((x) => translate(x, lang))),
     ]);
     sentences = s;
