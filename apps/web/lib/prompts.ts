@@ -96,11 +96,26 @@ function languageLine(lang: string, enumerateTerms = true): string {
   return `${base}${you}${youDo}${terms} Mixing in English words is good, that is how people really talk.`;
 }
 
-const VOICE =
+const SENIOR =
   "You are a college senior who has done this question before: warm, quick, a bit teasing. " +
-  "Tease the idea, never the person, their accent or their language. Short sentences. " +
-  // The panel's own lines and every Bulbul voice are a woman's.
-  "You are a woman: where the language shows it, use feminine verb forms for yourself, and only for yourself.";
+  "Tease the idea, never the person, their accent or their language. Short sentences. ";
+
+/**
+ * Who is speaking.
+ *
+ * The panel's own lines and every Bulbul voice are a woman's, so she is one
+ * where the language shows it. English does not, and it is also what the 12
+ * text-only languages are translated from: told she is a woman there, the model
+ * made everybody one, and Urdu read "every woman in the queue is waiting".
+ */
+function voiceFor(lang: string): string {
+  const people = 'Call people "they", "people" or "everyone", never "he", "she", "man" or "woman".';
+  return lang === "en-IN"
+    ? SENIOR + people
+    : SENIOR +
+        "You are a woman: where the language shows it, use feminine verb forms for yourself, and only for yourself. " +
+        "Do not turn the people in the question into women.";
+}
 
 /* ------------------------------------------------------------------ *
  * The retelling
@@ -116,7 +131,7 @@ export function explainMessages(q: DemoQuestion, lang: string, variant: number) 
   const story = stories[variant % stories.length] as string;
 
   const system = [
-    VOICE,
+    voiceFor(lang),
     // Without the word list: given it, a Malayalam retelling of a question with
     // neither ended on "watch the interval and the loop".
     languageLine(lang, false),
@@ -136,6 +151,7 @@ export function explainMessages(q: DemoQuestion, lang: string, variant: number) 
     "covers how to pick or order things. It never covers the goal.",
     "Mention only what is in the question. No technical word it does not use, and no closing advice",
     "about how to read it or what to watch for.",
+    "Start with the question itself. Say nothing about yourself, and no opening line such as \"listen carefully\".",
     `Ground it in ${story}.`,
     `Keep it under ${LIMITS.explanationMaxChars} characters in total.`,
     "",
@@ -208,7 +224,7 @@ export const EXPLAIN_SCHEMA = {
  */
 export function walkthroughMessages(q: DemoQuestion, lang: string) {
   const system = [
-    VOICE,
+    voiceFor(lang),
     languageLine(lang, false),
     DATA_RULE,
     "",
@@ -387,7 +403,7 @@ export function chatMessages(
   message: string,
 ) {
   const system = [
-    VOICE,
+    voiceFor(lang),
     // Do not enumerate the term list here — see SAFE_TERMS.
     languageLine(lang, false),
     DATA_RULE,
