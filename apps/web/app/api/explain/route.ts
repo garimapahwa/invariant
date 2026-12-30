@@ -263,7 +263,7 @@ function readChai(input: string, answer: number): string[] {
     total += waited;
     clock += minutes;
     return waited === 0
-      ? `Take them as they came. The order that needs ${count(minutes, "minute")} starts right away, and that customer waits 0 minutes.`
+      ? `Serve people in the order they came. The order that needs ${count(minutes, "minute")} starts right away, and that customer waits 0 minutes.`
       : `Then the order that needs ${count(minutes, "minute")} starts after ${count(waited, "minute")}. That customer waits ${count(waited, "minute")}.`;
   });
   lines.push(`All the waiting added up is ${count(total, "minute")}.`);
