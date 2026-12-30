@@ -1,6 +1,6 @@
 /** Which script a reply came back in. */
 
-/** The script each language 105B writes directly should come back in. */
+/** The script each language should come back in. */
 const SCRIPT: Record<string, RegExp> = {
   "hi-IN": /\p{Script=Devanagari}/gu,
   "mr-IN": /\p{Script=Devanagari}/gu,
@@ -13,6 +13,18 @@ const SCRIPT: Record<string, RegExp> = {
   "pa-IN": /\p{Script=Gurmukhi}/gu,
   "od-IN": /\p{Script=Oriya}/gu,
   "en-IN": /\p{Script=Latin}/gu,
+  "as-IN": /\p{Script=Bengali}/gu,
+  "ur-IN": /\p{Script=Arabic}/gu,
+  "ks-IN": /\p{Script=Arabic}/gu,
+  "ne-IN": /\p{Script=Devanagari}/gu,
+  "kok-IN": /\p{Script=Devanagari}/gu,
+  "sd-IN": /\p{Script=Devanagari}/gu,
+  "sa-IN": /\p{Script=Devanagari}/gu,
+  "brx-IN": /\p{Script=Devanagari}/gu,
+  "mai-IN": /\p{Script=Devanagari}/gu,
+  "doi-IN": /\p{Script=Devanagari}/gu,
+  "sat-IN": /\p{Script=Ol_Chiki}/gu,
+  "mni-IN": /\p{Script=Meetei_Mayek}/gu,
 };
 
 /** How much of the text, from 0 to 1, is written in this script. */

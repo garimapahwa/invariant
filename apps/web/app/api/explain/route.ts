@@ -81,22 +81,28 @@ const hasAll = (want: string[], got: string[]): boolean => {
  *
  * The figures are the whole point of a step, and the colloquial translation now
  * and then drops one: "[0,3] ends at 3" once came back in Tamil without the
- * [0,3]. So check they all arrived, ask again in the plainer mode if not, and
- * show the English step before showing a wrong one.
+ * [0,3]. So check they all arrived, and ask again in the plainer mode if not.
+ *
+ * Sanskrit and a few others write small numbers as words ("the second hour").
+ * That is fine as long as every pair is there and no new number has appeared.
+ * Anything less, and the student gets the English step rather than a wrong one.
  */
 async function carryStep(line: string, lang: string): Promise<string> {
   if (lang === "en-IN") return line;
   const want = figures(line);
-  for (const mode of [undefined, "formal"]) {
+  let inWords: string | undefined;
+  for (const mode of getLanguage(lang)?.voice ? [undefined, "formal"] : [undefined]) {
     try {
       const out = await translate(line, lang, mode);
       const got = figures(out);
-      if (hasAll(want.pairs, got.pairs) && hasAll(want.numbers, got.numbers)) return out;
+      if (!hasAll(want.pairs, got.pairs)) continue;
+      if (hasAll(want.numbers, got.numbers)) return out;
+      if (got.numbers.every((n) => want.numbers.includes(n))) inWords ??= out;
     } catch {
       // The next mode, or the English line.
     }
   }
-  return line;
+  return inWords ?? line;
 }
 
 /**
@@ -274,7 +280,7 @@ function readDeadlines(input: string, answer: number): string[] {
     clock += hours;
     const late = Math.max(0, clock - due);
     worst = Math.max(worst, late);
-    const done = `(${hours},${due}) takes ${count(hours, "hour")} and is due at hour ${due}. Done in the order given, it finishes at hour ${clock}`;
+    const done = `(${hours},${due}) takes ${count(hours, "hour")} and its deadline is hour ${due}. If you go in the given order, it finishes at hour ${clock}`;
     return late === 0 ? `${done}, so it is not late.` : `${done}, so it is late by ${late}.`;
   });
   lines.push(`The worst lateness here is ${worst}.`);

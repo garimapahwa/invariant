@@ -101,7 +101,9 @@ export function explainMessages(q: DemoQuestion, lang: string, variant: number) 
 
   const system = [
     VOICE,
-    languageLine(lang),
+    // Without the word list: given it, a Malayalam retelling of a question with
+    // neither ended on "watch the interval and the loop".
+    languageLine(lang, false),
     DATA_RULE,
     NO_SOLUTION,
     "",
@@ -114,6 +116,8 @@ export function explainMessages(q: DemoQuestion, lang: string, variant: number) 
     "Say the goal exactly as the question says it. If it asks for the smallest or the largest of",
     "something, that word is part of the question, so you must keep it. The ban on extreme words",
     "covers how to pick or order things. It never covers the goal.",
+    "Mention only what is in the question. No technical word it does not use, and no closing advice",
+    "about how to read it or what to watch for.",
     `Ground it in ${story}.`,
     `Keep it under ${LIMITS.explanationMaxChars} characters in total.`,
     "",
@@ -187,7 +191,7 @@ export const EXPLAIN_SCHEMA = {
 export function walkthroughMessages(q: DemoQuestion, lang: string) {
   const system = [
     VOICE,
-    languageLine(lang),
+    languageLine(lang, false),
     DATA_RULE,
     "",
     "A student is reading the worked example in <example> and cannot tell what it is saying.",

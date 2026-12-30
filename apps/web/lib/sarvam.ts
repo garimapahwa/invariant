@@ -8,6 +8,7 @@
 
 import "server-only";
 import { SARVAM, getLanguage } from "@invariant/config";
+import { inOwnScript } from "./script";
 
 function key(): string {
   const k = process.env.SARVAM_API_KEY;
@@ -255,6 +256,9 @@ export async function leaksSelectionRule(reply: string): Promise<number> {
  * Translation — used for text-only languages
  * ------------------------------------------------------------------ */
 
+/** How a sentence ends, where it is not the Devanagari danda. */
+const FULL_STOP: Record<string, string> = { "ur-IN": "۔", "ks-IN": "۔", "sat-IN": " ᱾", "mni-IN": "꯫", "kok-IN": "." };
+
 export async function translate(
   input: string,
   target: string,
@@ -267,16 +271,39 @@ export async function translate(
   const useMayura = language.translator === "mayura:v1";
   const cap = useMayura ? SARVAM.translateColloquial.maxChars : SARVAM.translateWide.maxChars;
 
-  const json = await call("/translate", {
-    input: input.slice(0, cap),
-    source_language_code: "en-IN",
-    target_language_code: language.code,
-    model: language.translator,
-    numerals_format: "international",
-    ...(useMayura ? { mode } : {}),
-  });
+  const ask = async (text: string): Promise<string> => {
+    const json = await call("/translate", {
+      input: text.slice(0, cap),
+      source_language_code: "en-IN",
+      target_language_code: language.code,
+      model: language.translator,
+      numerals_format: "international",
+      ...(useMayura ? { mode } : {}),
+    });
+    const out = json.translated_text as string | undefined;
+    if (typeof out !== "string") throw new SarvamError("translate returned nothing");
+    return out;
+  };
 
-  const out = json.translated_text as string | undefined;
-  if (typeof out !== "string") throw new SarvamError("translate returned nothing");
-  return out;
+  const first = await ask(input);
+  if (useMayura || inOwnScript(first, language.code)) return first;
+
+  // Some languages are written in more than one script, and the wide model
+  // picks per call: eight Sindhi lines in Devanagari and the ninth in Arabic
+  // letters. The same words get the same answer, so ask in slightly different
+  // ones, and keep the first answer if that does not help.
+  const plain = input.trim().replace(/[.!?]+$/, "");
+  const clauses = plain.split(/,\s+/);
+  for (const parts of [[plain], ...(clauses.length > 1 ? [clauses] : [])]) {
+    try {
+      const again = (await Promise.all(parts.map(ask))).map((x) => x.trim().replace(/\s*[.।۔᱾꯫]+$/u, "")).join(", ");
+      if (!inOwnScript(again, language.code)) continue;
+      const end = input.trim().slice(-1);
+      if (end === "?") return again.replace(/[?؟]$/, "") + (language.dir === "rtl" ? "؟" : "?");
+      return end === "." ? again + (FULL_STOP[language.code] ?? "।") : again;
+    } catch {
+      break;
+    }
+  }
+  return first;
 }
