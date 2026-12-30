@@ -40,7 +40,7 @@ export const SOURCE = {
 
   // --- Samjho ---
   "samjho.lead": "Here is the same question, in your words.",
-  "samjho.press": "Press the speaker to hear it.",
+  "samjho.press": "Tap your language above and the question comes in it.",
 
   // --- Check ---
   "check.lead": "Small check before you plan. For this example:",
