@@ -6,7 +6,8 @@
  * into ours. A line this does not know is shown as the engine wrote it.
  */
 
-import type { StringKey, T } from "./strings/index";
+import type { Rule } from "@invariant/engine";
+import { hasString, makeT, SOURCE, type StringKey, type T } from "./strings/index";
 
 const NOTES: [RegExp, StringKey, string[]][] = [
   [/^served first — waited 0$/, "note.first", []],
@@ -35,4 +36,37 @@ const SCORES: Record<string, StringKey> = {
 export function scoreText(label: string, t: T): string {
   const key = SCORES[label];
   return key ? t(key) : label;
+}
+
+/** The line that reads a rule back, or null for one the engine cannot run. */
+export function ruleKey(engineId: string, rule: Rule): StringKey | null {
+  const key =
+    rule.kind === "try_all"
+      ? "rule.all"
+      : rule.kind === "sort"
+        ? `rule.${engineId}.${rule.key}.${rule.direction}`
+        : null;
+  return key !== null && key in SOURCE ? (key as StringKey) : null;
+}
+
+/**
+ * The rule we understood, in the student's language.
+ *
+ * Built from the rule, never from what they typed. Showing them their own
+ * sentence and asking "right?" hides the one thing worth checking, which is
+ * whether "smallest first" was heard as "biggest first".
+ *
+ * `said` is Sarvam's translation, for the languages with no line of ours. It
+ * only counts while the panel is still in the language it was made for.
+ */
+export function ruleWords(
+  engineId: string,
+  rule: Rule,
+  lang: string,
+  said?: { text: string; lang: string },
+): string {
+  const key = ruleKey(engineId, rule);
+  if (key !== null && hasString(lang, key)) return makeT(lang)(key);
+  if (said && said.lang === lang) return said.text;
+  return key !== null ? makeT("en-IN")(key) : (said?.text ?? "");
 }

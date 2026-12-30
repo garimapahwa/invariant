@@ -16,6 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { SARVAM, getLanguage, htmlLang, LANGUAGES } from "@invariant/config";
 import type { Rule } from "@invariant/engine";
 import { keepPairs, type StringKey, type T } from "../strings/index";
+import { ruleWords } from "../engineText";
 import type { Transport } from "../types";
 import { useMic } from "../useMic";
 import { TransportError } from "../types";
@@ -47,7 +48,7 @@ export function Socho({
   transport: Transport;
   engineId: string;
   lang: string;
-  onConfirmed(rule: Rule, readback: string): void;
+  onConfirmed(rule: Rule, said: { text: string; lang: string }): void;
   prefill?: { text: string; lang: string; nonce: number };
   t: T;
 }) {
@@ -61,9 +62,9 @@ export function Socho({
 
   const activeLang = secondLang ?? lang;
 
-  // A rule is in the student's own words and stays as they said it. A question
-  // back is ours, in the old language, so it goes when the language does. What
-  // they typed is still in the box, ready to send again.
+  // The rule is read back from our own lines, so it changes with the language. A
+  // question back was written once, in the old one, so it goes. What they typed
+  // is still in the box, ready to send again.
   const langRef = useRef(lang);
   useEffect(() => {
     if (langRef.current === lang) return;
@@ -114,7 +115,8 @@ export function Socho({
         let noul: number | null = null;
         if (rule.kind === "sort" || rule.kind === "try_all") {
           try {
-            const c = await transport.confirm({ transcript: text, readback });
+            const heard = ruleWords(engineId, rule, at, { text: readback, lang: at });
+            const c = await transport.confirm({ transcript: text, readback: heard });
             noul = c.noul;
           } catch {
             noul = null; // Prism being down must not block the student
@@ -269,8 +271,13 @@ export function Socho({
           {(current.rule.kind === "sort" || current.rule.kind === "try_all") && (
             <div className="inv-rule-card">
               <div style={{ color: "var(--text-dim)", fontSize: 12 }}>{t("socho.confirmLead")}</div>
-              <b lang={htmlLang(current.lang)} dir={getLanguage(current.lang)?.dir ?? "ltr"}>
-                {keepPairs(current.readback)}
+              <b lang={htmlLang(lang)} dir="auto">
+                {keepPairs(
+                  ruleWords(engineId, current.rule, lang, {
+                    text: current.readback,
+                    lang: current.lang,
+                  }),
+                )}
               </b>
               <div style={{ color: "var(--text-dim)", fontSize: 12, marginTop: 2 }}>
                 {t("socho.confirmTail")}
@@ -288,7 +295,9 @@ export function Socho({
               <button
                 type="button"
                 className="inv-btn inv-btn-primary"
-                onClick={() => onConfirmed(current.rule, current.readback)}
+                onClick={() =>
+                  onConfirmed(current.rule, { text: current.readback, lang: current.lang })
+                }
               >
                 {t("socho.yes")}
               </button>

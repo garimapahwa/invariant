@@ -307,7 +307,6 @@ export const FOLLOWUP_SCHEMA = {
 export function ruleMessages(
   transcript: string,
   guide: { item: string; lines: string[] },
-  lang: string,
   scoreLabel: string,
 ) {
   const system = [
@@ -328,9 +327,10 @@ export function ruleMessages(
     "Never guess. If two of the keys fit what they said equally well, that is unclear.",
     "`key` and `direction` must be null unless kind is sort.",
     "",
-    "Write `question` in the student's language, the same as 'readback'.",
-    `Also write 'readback': how the rule reads in plain words, as a short phrase in the student's language. ${languageLine(lang)}`,
-    `The thing being made as small or as large as possible is "${scoreLabel}" — you may mention it, but add no numbers.`,
+    // English only, and short. Asked for Tamil here, the answer ran past its
+    // limit now and then and came back as half a line of JSON, which is no rule.
+    "Write `question` in simple English, one short sentence. We translate it. null unless kind is unclear.",
+    `The thing being made as small or as large as possible is "${scoreLabel}".`,
   ].join("\n");
 
   return [
@@ -349,9 +349,8 @@ export function ruleSchema(keys: string[]) {
         key: { type: ["string", "null"], enum: [...keys, null] },
         direction: { type: ["string", "null"], enum: ["asc", "desc", null] },
         question: { type: ["string", "null"] },
-        readback: { type: "string" },
       },
-      required: ["kind", "key", "direction", "question", "readback"],
+      required: ["kind", "key", "direction", "question"],
       additionalProperties: false,
     },
   };

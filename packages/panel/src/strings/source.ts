@@ -127,6 +127,27 @@ export const SOURCE = {
   "note.skipped": "skipped, clashes with {x}",
   "note.cost": "With only {n} of them there are already {m} ways to check.",
 
+  // --- the rule, read back. One line for every rule the engine can run. ---
+  "rule.bookings.duration.asc": "the shortest booking first",
+  "rule.bookings.duration.desc": "the longest booking first",
+  "rule.bookings.start.asc": "the booking that starts earliest, first",
+  "rule.bookings.start.desc": "the booking that starts last, first",
+  "rule.bookings.end.asc": "the booking that ends earliest, first",
+  "rule.bookings.end.desc": "the booking that ends last, first",
+  "rule.bookings.clashes.asc": "the booking with the fewest clashes first",
+  "rule.bookings.clashes.desc": "the booking with the most clashes first",
+  "rule.chai.time.asc": "the quickest order first",
+  "rule.chai.time.desc": "the order that takes longest, first",
+  "rule.chai.arrival.asc": "whoever came first is served first",
+  "rule.chai.arrival.desc": "whoever came last is served first",
+  "rule.deadlines.time.asc": "the shortest assignment first",
+  "rule.deadlines.time.desc": "the longest assignment first",
+  "rule.deadlines.deadline.asc": "the assignment with the earliest deadline first",
+  "rule.deadlines.deadline.desc": "the assignment with the latest deadline first",
+  "rule.deadlines.slack.asc": "the assignment with the least spare time first",
+  "rule.deadlines.slack.desc": "the assignment with the most spare time first",
+  "rule.all": "try every possibility and keep the best one",
+
   // --- sample ideas on the demo page ---
   "samples.title": "No microphone? Pick an idea",
   "samples.note": "Each is something a student might really say. Tap one and it goes into the panel.",

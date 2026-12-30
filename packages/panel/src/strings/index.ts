@@ -78,6 +78,11 @@ export function hasBundle(lang: string): boolean {
   return lang === "en-IN" || lang in BUNDLES;
 }
 
+/** Whether this language has its own words for one line. */
+export function hasString(lang: string, key: StringKey): boolean {
+  return lang === "en-IN" || BUNDLES[lang]?.[key] !== undefined;
+}
+
 /**
  * Which languages actually have interface text of their own.
  *

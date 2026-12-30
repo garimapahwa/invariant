@@ -10,9 +10,9 @@ import { complete, translate, SarvamError } from "@/lib/sarvam";
 import { ruleMessages, ruleSchema } from "@/lib/prompts";
 import { keyGuide, keysFor } from "@/lib/questions";
 import { checkLimit, visitorOf, tooMany, bad, MAX_TRANSCRIPT_CHARS } from "@/lib/guard";
-import { isEnglish } from "@/lib/script";
 import { SARVAM, getLanguage } from "@invariant/config";
 import { QUESTIONS } from "@invariant/engine";
+import { SOURCE, hasString, makeT, type StringKey } from "@invariant/panel/words";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -41,17 +41,20 @@ export async function POST(req: Request) {
   const scoreLabel =
     (QUESTIONS as Record<string, { scoreLabel: string }>)[questionId]?.scoreLabel ?? "the answer";
 
-  let raw: string;
-  try {
-    raw = await complete({
+  const read = () =>
+    complete({
       model: SARVAM.llm.model,
-      messages: ruleMessages(transcript, keyGuide(questionId), lang, scoreLabel),
+      messages: ruleMessages(transcript, keyGuide(questionId), scoreLabel),
       schema: ruleSchema(keys),
-      // Generous, because a readback that runs long truncates the JSON and
-      // then there is no rule at all — only half of one.
       maxTokens: 900,
-      temperature: 0.2,
+      temperature: 0.1,
     });
+
+  let parsed: Parsed | null;
+  try {
+    // An answer that is not whole JSON says nothing about the student's idea,
+    // so it is asked again rather than handed to them as "I did not catch that".
+    parsed = parse(await read()) ?? parse(await read());
   } catch (err) {
     const status = err instanceof SarvamError ? err.status : 502;
     return Response.json(
@@ -62,46 +65,56 @@ export async function POST(req: Request) {
 
   // Past this point Sarvam answered. Anything we cannot make sense of is an
   // unclear idea, which is a real answer for the student — not a server error.
-  // The question back has to be in the student's language too. Ours are written
-  // in English, and now and then so is the model's.
-  const unclear = async (question: string, readback = transcript) => {
-    let asked = question;
-    if (isEnglish(question)) asked = await translate(question, lang).catch(() => question);
-    return Response.json({ rule: { kind: "unclear", question: asked }, readback });
+  const inTheirs = (text: string) =>
+    lang === "en-IN" ? Promise.resolve(text) : translate(text, lang).catch(() => text);
+  const unclear = async (question: string) =>
+    Response.json({ rule: { kind: "unclear", question: await inTheirs(question) }, readback: transcript });
+
+  /** The rule in words: our own line where we have one, Sarvam's translation where not. */
+  const readBack = (key: string) => {
+    if (!(key in SOURCE)) return Promise.resolve(transcript);
+    const line = key as StringKey;
+    return hasString(lang, line)
+      ? Promise.resolve(makeT(lang)(line))
+      : inTheirs(makeT("en-IN")(line));
   };
 
-  try {
-    const parsed = JSON.parse(raw) as {
-      kind?: string;
-      key?: string | null;
-      direction?: string | null;
-      question?: string | null;
-      readback?: string;
-    };
+  if (!parsed) return await unclear("Which thing would you look at first?");
 
-    const readback = (parsed.readback ?? "").trim() || transcript;
-
-    // Validate hard. A sort rule naming an unknown key, or missing a direction,
-    // is not nudged into something runnable — it becomes unclear.
-    if (parsed.kind === "sort") {
-      const key = parsed.key ?? "";
-      const direction = parsed.direction ?? "";
-      if (!keys.includes(key) || (direction !== "asc" && direction !== "desc")) {
-        return await unclear("Which one did you mean to go by, and from which end?", readback);
-      }
-      return Response.json({ rule: { kind: "sort", key, direction }, readback });
+  // Validate hard. A sort rule naming an unknown key, or missing a direction,
+  // is not nudged into something runnable — it becomes unclear.
+  if (parsed.kind === "sort") {
+    const key = parsed.key ?? "";
+    const direction = parsed.direction ?? "";
+    if (!keys.includes(key) || (direction !== "asc" && direction !== "desc")) {
+      return await unclear("Which one did you mean to go by, and from which end?");
     }
+    return Response.json({
+      rule: { kind: "sort", key, direction },
+      readback: await readBack(`rule.${questionId}.${key}.${direction}`),
+    });
+  }
 
-    if (parsed.kind === "try_all") return Response.json({ rule: { kind: "try_all" }, readback });
-    if (parsed.kind === "unsupported")
-      return Response.json({ rule: { kind: "unsupported" }, readback });
+  if (parsed.kind === "try_all")
+    return Response.json({ rule: { kind: "try_all" }, readback: await readBack("rule.all") });
+  if (parsed.kind === "unsupported")
+    return Response.json({ rule: { kind: "unsupported" }, readback: transcript });
 
-    return await unclear(
-      parsed.question?.trim() || "Can you say which thing you would look at first?",
-      readback,
-    );
+  return await unclear(parsed.question?.trim() || "Can you say which thing you would look at first?");
+}
+
+interface Parsed {
+  kind?: string;
+  key?: string | null;
+  direction?: string | null;
+  question?: string | null;
+}
+
+function parse(raw: string): Parsed | null {
+  try {
+    const value: unknown = JSON.parse(raw);
+    return typeof value === "object" && value !== null ? (value as Parsed) : null;
   } catch {
-    // Truncated or malformed JSON. We genuinely do not know what they meant.
-    return await unclear("I did not quite catch that. Which thing would you look at first?");
+    return null;
   }
 }

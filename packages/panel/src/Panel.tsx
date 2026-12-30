@@ -13,6 +13,7 @@ import type { Rule } from "@invariant/engine";
 import { makeT } from "./strings/index";
 import type { PanelProps, TabId } from "./types";
 import type { Voice } from "./useVoice";
+import { ruleWords } from "./engineText";
 import { Samjho } from "./components/Samjho";
 import { Check } from "./components/Check";
 import { Socho } from "./components/Socho";
@@ -43,7 +44,10 @@ export function Panel({
 }: PanelProps & { voice: Voice; theme?: "dark" | "light" }) {
   const t = makeT(lang);
   const [tab, setTab] = useState<TabId>("samjho");
-  const [confirmed, setConfirmed] = useState<{ rule: Rule; readback: string } | null>(null);
+  const [confirmed, setConfirmed] = useState<{
+    rule: Rule;
+    said: { text: string; lang: string };
+  } | null>(null);
   // A follow-up tapped in Samjho, or typed into the palette bar. Either way it
   // is a doubt, so it goes to the doubts tab and is asked there.
   const [doubt, setDoubt] = useState<{ text: string; nonce: number } | undefined>();
@@ -76,8 +80,8 @@ export function Panel({
     setTab("chat");
   };
 
-  const onConfirmed = (rule: Rule, readback: string) => {
-    setConfirmed({ rule, readback });
+  const onConfirmed = (rule: Rule, said: { text: string; lang: string }) => {
+    setConfirmed({ rule, said });
     setTab("parkho");
   };
 
@@ -159,7 +163,7 @@ export function Panel({
             <Parkho
               engineId={question.engineId as string}
               rule={confirmed.rule}
-              readback={confirmed.readback}
+              readback={ruleWords(question.engineId as string, confirmed.rule, lang, confirmed.said)}
               onAgain={() => {
                 setConfirmed(null);
                 setTab("socho");
