@@ -112,3 +112,15 @@ export function makeT(lang: string) {
 }
 
 export type T = ReturnType<typeof makeT>;
+
+/**
+ * Keeps "[0, 3]" reading as 0 then 3 inside Urdu and Kashmiri.
+ *
+ * In a right-to-left line the browser lays the two numbers out as separate
+ * words, so the pair shows up as "[3 ,0]" and a booking appears to end before
+ * it starts. Isolating each pair keeps it the way the question writes it.
+ */
+export function keepPairs(text: string): string {
+  if (!/[\u0600-\u06FF]/.test(text)) return text;
+  return text.replace(/[[(]\s*\d+(?:\s*[,\u060C]\s*\d+)+\s*[\])]/g, "\u2066$&\u2069");
+}

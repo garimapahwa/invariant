@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { SARVAM, getLanguage, htmlLang, LANGUAGES } from "@invariant/config";
 import type { Rule } from "@invariant/engine";
-import type { T } from "../strings/index";
+import { keepPairs, type T } from "../strings/index";
 import type { Transport } from "../types";
 import { useMic } from "../useMic";
 import { TransportError } from "../types";
@@ -220,7 +220,7 @@ export function Socho({
                     {getLanguage(a.lang)?.endonym ?? a.lang}
                   </div>
                   <div lang={htmlLang(a.lang)} dir={getLanguage(a.lang)?.dir ?? "ltr"}>
-                    {a.transcript}
+                    {keepPairs(a.transcript)}
                   </div>
                 </div>
               ))}
@@ -234,7 +234,7 @@ export function Socho({
             <div className="inv-card">
               <p style={{ margin: 0 }}>{t("socho.unclear")}</p>
               <p style={{ margin: "7px 0 0", color: "var(--marigold)" }}>
-                {current.rule.question}
+                {keepPairs(current.rule.question)}
               </p>
             </div>
           )}
@@ -249,7 +249,7 @@ export function Socho({
             <div className="inv-rule-card">
               <div style={{ color: "var(--text-dim)", fontSize: 12 }}>{t("socho.confirmLead")}</div>
               <b lang={htmlLang(current.lang)} dir={getLanguage(current.lang)?.dir ?? "ltr"}>
-                {current.readback}
+                {keepPairs(current.readback)}
               </b>
               <div style={{ color: "var(--text-dim)", fontSize: 12, marginTop: 2 }}>
                 {t("socho.confirmTail")}

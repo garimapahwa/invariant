@@ -14,7 +14,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getLanguage, htmlLang } from "@invariant/config";
-import type { T } from "../strings/index";
+import { keepPairs, type T } from "../strings/index";
 import type { Transport } from "../types";
 import { TransportError } from "../types";
 
@@ -115,7 +115,7 @@ export function Chat({
             lang={htmlLang(m.lang)}
             dir={getLanguage(m.lang)?.dir ?? "ltr"}
           >
-            {m.content}
+            {keepPairs(m.content)}
           </div>
         ))}
         {busy && <div className="inv-msg inv-msg-bot">{t("chat.thinking")}</div>}
@@ -126,7 +126,7 @@ export function Chat({
         <div className="inv-chips" lang={htmlLang(lang)} dir={dir}>
           {followUps.map((q, i) => (
             <button key={i} type="button" className="inv-chip" onClick={() => void ask(q)}>
-              {q}
+              {keepPairs(q)}
             </button>
           ))}
         </div>

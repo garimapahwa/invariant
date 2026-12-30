@@ -10,7 +10,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getQuestion, testRule, type Rule, type RuleReport, type Trace } from "@invariant/engine";
-import type { T } from "../strings/index";
+import { keepPairs, type T } from "../strings/index";
 
 /** An item the engine models as a span of time, so it can be drawn. */
 function spanOf(item: unknown): { start: number; end: number } | null {
@@ -43,8 +43,10 @@ function Steps({
   const shown = trace.steps.slice(0, playTo);
   const done = playTo >= trace.steps.length;
 
+  // Drawn left to right in every language: it is a timeline, and its notes
+  // come from the engine in English.
   return (
-    <div>
+    <div dir="ltr">
       {span
         ? shown.map((s) => {
             const box = spanOf(s.item);
@@ -164,7 +166,7 @@ export function Parkho({
   return (
     <div>
       <div className="inv-rule-card" style={{ marginTop: 0 }}>
-        <b>{readback}</b>
+        <b>{keepPairs(readback)}</b>
       </div>
 
       {report.status === "broken" && failure && (
@@ -184,7 +186,7 @@ export function Parkho({
           <div className="inv-grid">
             <dl className="inv-kv">
               <dt>{t("parkho.input")}</dt>
-              <dd>{failure.input}</dd>
+              <dd><bdi dir="ltr">{failure.input}</bdi></dd>
             </dl>
             <dl className="inv-kv inv-kv-bad">
               <dt>{t("parkho.yourOutput")}</dt>
@@ -232,7 +234,7 @@ export function Parkho({
       {report.status === "slow_but_works" && (
         <div className="inv-verdict inv-verdict-slow" role="status">
           <h3>{t("parkho.slow")}</h3>
-          <p>{report.costNote}</p>
+          <p dir="auto">{report.costNote}</p>
         </div>
       )}
 

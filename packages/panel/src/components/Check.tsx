@@ -37,7 +37,7 @@ export function Check({
       <div className="inv-card">
         <dl className="inv-kv" style={{ border: 0, padding: 0, background: "none" }}>
           <dt>{t("parkho.input")}</dt>
-          <dd>{example.input}</dd>
+          <dd><bdi dir="ltr">{example.input}</bdi></dd>
         </dl>
         <p style={{ margin: "10px 0 0", fontSize: 14 }}>
           {t("check.asks")} <span style={{ color: "var(--text-dim)" }}>({example.asksFor})</span>

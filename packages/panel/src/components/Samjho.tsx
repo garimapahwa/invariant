@@ -12,7 +12,7 @@
  */
 
 import { getLanguage, htmlLang } from "@invariant/config";
-import type { T } from "../strings/index";
+import { keepPairs, type T } from "../strings/index";
 import type { Voice } from "../useVoice";
 
 export function Samjho({
@@ -47,7 +47,7 @@ export function Samjho({
               data-current={i === voice.current ? "true" : "false"}
               data-done={voice.current > i ? "true" : "false"}
             >
-              {s}
+              {keepPairs(s)}
             </p>
           ))}
         </div>
@@ -119,7 +119,7 @@ export function Samjho({
           <h3 className="inv-sub">{t("samjho.walkthrough")}</h3>
           <ol className="inv-walk" lang={htmlLang(lang)} dir={dir}>
             {voice.walkthrough.map((step, i) => (
-              <li key={i}>{step}</li>
+              <li key={i}>{keepPairs(step)}</li>
             ))}
           </ol>
         </section>
@@ -131,7 +131,7 @@ export function Samjho({
           <div className="inv-chips" lang={htmlLang(lang)} dir={dir}>
             {voice.followUps.map((q, i) => (
               <button key={i} type="button" className="inv-chip" onClick={() => onAsk(q)}>
-                {q}
+                {keepPairs(q)}
               </button>
             ))}
           </div>
