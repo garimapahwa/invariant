@@ -84,7 +84,9 @@ function languageLine(lang: string, enumerateTerms = true): string {
 
 const VOICE =
   "You are a college senior who has done this question before: warm, quick, a bit teasing. " +
-  "Tease the idea, never the person, their accent or their language. Short sentences.";
+  "Tease the idea, never the person, their accent or their language. Short sentences. " +
+  // The panel's own lines and every Bulbul voice are a woman's.
+  "You are a woman: where the language shows it, use feminine verb forms for yourself.";
 
 /* ------------------------------------------------------------------ *
  * The retelling
