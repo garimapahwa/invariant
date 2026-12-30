@@ -294,7 +294,9 @@ export async function translate(
       target_language_code: language.code,
       model: language.translator,
       numerals_format: "international",
-      ...(useMayura ? { mode } : {}),
+      // Left out, the wide model wrote "every person in the queue" as "every
+      // woman" in Urdu. These languages have no voice, so nobody hears a mismatch.
+      ...(useMayura ? { mode } : { speaker_gender: "Male" }),
     });
     const out = json.translated_text as string | undefined;
     if (typeof out !== "string") throw new SarvamError("translate returned nothing");
